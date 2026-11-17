@@ -71,7 +71,7 @@
 ## 5. 打样与首测顺序
 
 1. 只焊 U1、J1、C1/C2、JP1（1-2 短接）：测 `5V` 与 `3V3`（3.3 V ±0.1）；
-2. 焊 F1、U2 座、C3：烧 `firmware/sr_support_b_ptk_lsm6ds3`，串口应打印
+2. 焊 F1、U2 座、C3：烧 `firmware/sr_support_b_s3mini_lsm6ds3`，串口应打印
    `IMU WHO_AM_I 0x69 (LSM6DS3)`；
 3. 焊 J2/J3 与 LED，接舵机电源做 `t` 自检（+0.5 → −0.5 → 中位）；
 4. 之后按 `hardware/s3mini-lsm6ds3/README.md` 的验证清单做 `c` 标定与四方向扶正复测。

@@ -78,7 +78,7 @@ SuperMini 以边缘半孔焊盘贴片（SMT）焊到载板上，**只有外圈�
 ### 烧录/串口
 
 - SuperMini 板载 USB-C（ESP32-S3 原生 USB），贴片后载板开孔即可直接烧录与看串口；
-- 固件分支 `firmware/sr_support_b_ptk_lsm6ds3/` 已按 **4 MB Flash** 构建
+- 固件分支 `firmware/sr_support_b_s3mini_lsm6ds3/` 已按 **4 MB Flash** 构建
   （`board_upload.flash_size = 4MB` + `huge_app.csv` 分区），控制台输出走 **USB-C**
   （`ARDUINO_USB_CDC_ON_BOOT=1`），一根线即可看遥测/发命令；
 - `TX`/`RX`（UART0）留作备用，可接外部 USB-UART 或测试点。

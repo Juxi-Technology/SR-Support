@@ -61,29 +61,13 @@
 #define AUTORUN_ON_BOOT 1
 #define GRAVITY 9.80665f
 
-// ================================================= PTK7452MG (PWM, B-line) ====
-// PTK7452MG: 180 deg PWM, metal gear, 23.6 x 26.9 x 11.7 mm, ~12.2 g, 25T,
-// 4.8-7.4 V. Official torque 2.8/3.4/4.5 kg*cm at 4.8/6/7.4 V.
-// For a first B-line build use 6 V / >=5 A and expect ~3.4 kg*cm; at 7.4 V it
-// reaches ~4.5 kg*cm (same as the reference PTK7465MG) but check heat/current.
-// Center is 1520 us on many PTK batches; 500-2500 us spans about 180 deg.
-#define SERVO_FREQ_HZ 50
-// ESP32-S3 LEDC max resolution is 14 bits (CONFIG_SOC_LEDC_TIMER_BIT_WIDTH=14).
-// 14 bits at 50 Hz gives ~1.22 us per count; 16-bit makes ledcAttach() fail.
-#define SERVO_RES_BITS 14
+// --------------------------------------------------------- servo profile ====
+// All servo-model parameters (pulse range, centers, direction, joint limits)
+// live in servo_profile.h. When testing another servo, edit that file only;
+// nothing else in this build -- or in the old sr_support_b_ptk -- changes.
+#include "servo_profile.h"
 #define PIN_SERVO_SHOULDER 4
 #define PIN_SERVO_ELBOW 5
-#define Q_HALF_RANGE 1.55f
-// B-line 39 mm build: the shoulder horn is re-indexed ~29 deg (2 teeth on the
-// 25T spline), so the usable window is asymmetric. These are the command
-// limits the policy and scripted routine use (mirrors the b39h26ri_sr5 sim
-// spec). Mechanical travel is a little wider on the short side.
-#define Q_SHOULDER_MIN (-1.85f)  // manual m-command limit; -1.07 was a
-                                // config choice, not a measured
-                                // stop (roll_neg presses to -1.45)
-#define Q_SHOULDER_MAX (1.82f)
-#define Q_ELBOW_MIN (-0.90f)
-#define Q_ELBOW_MAX (0.70f)
 
 // ------------------------------------------------- scripted stand routine
 // (legacy; replaced by the deterministic get-up executor below)
@@ -142,18 +126,5 @@
 #define PUMP_INVERT_TICKS 20     // stop after 0.4 s inverted and hand to the policy
 #define PUMP_WEDGE_HI 0.8f     // wedge cosine pump: elbow centre
 #define PUMP_WEDGE_TICKS 120
-// Direction confirmed on hardware 2026-10-22: shoulder +q moves the big arm
-// toward -Y, elbow +q moves the forearm toward +X (same as the sim joints).
-#define SERVO_SHOULDER_SIGN -1.0f
-#define SERVO_ELBOW_SIGN -1.0f
-#define SERVO_CENTER_US 1456.0f  // visual-center zero
-                                       // (operator zero 2026-11-03)
-// Shoulder zero after the horn re-index (2 teeth, ~29 deg): the vertical arm
-// sits 320 us above the servo's electrical centre, leaving ~119 deg of travel
-// toward the get-up side (us down to 500) and ~60 deg the other way.
-#define SERVO_SHOULDER_CENTER_US 1681.0f  // visual-center zero
-                                           // (operator zero 2026-11-03)
-#define SERVO_US_PER_RAD 636.62f  // 2000 us / pi
-#define SERVO_MIN_US 500
-#define SERVO_MAX_US 2500
+// Servo direction / centers / pulse range: see servo_profile.h.
 #define JOINT_FEEDBACK 0

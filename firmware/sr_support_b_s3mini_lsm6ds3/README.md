@@ -1,13 +1,20 @@
-# sr_support_b_ptk_lsm6ds3 — B 线固件（LSM6DS3 变体）
+# sr_support_b_s3mini_lsm6ds3 — 新硬件测试固件（SuperMini + LSM6DS3）
 
 > **完整步骤请按教程 [`../../tutorial/zh-hans/03-build-flash.md`](../../tutorial/zh-hans/03-build-flash.md) 及后续页**。
 
 > **客户直接烧固件**：用 [`../releases/sr_support_b_ptk_factory.bin`](../releases/sr_support_b_ptk_factory.bin)
 > 烧到 `0x0` 即可，无需 PlatformIO；本 README 其余部分面向开发者。
 
-> **LSM6DS3 变体**：本目录是 `sr_support_b_ptk` 的 IMU 驱动分支，仅替换 IMU 层（LSM6DS3，I2C `0x6A`，WHO_AM_I `0x0F=0x69`，104 Hz / ±4 g / ±500 dps），引脚与其余逻辑和主固件一致；主固件与整机不受影响。SuperMini 硬件配置见 [`../../hardware/s3mini-lsm6ds3/README.md`](../../hardware/s3mini-lsm6ds3/README.md)。
+> **新旧硬件分离**：本目录只服务**新硬件**（ESP32-S3 SuperMini + LSM6DS3）。旧量产固件
+> [`../sr_support_b_ptk/`](../sr_support_b_ptk/)（DevKitC + ICM42670P + PTK）保持原样、继续使用，
+> 新硬件试验不要改它。IMU 层为 LSM6DS3（I2C `0x6A`，WHO_AM_I `0x0F=0x69`，104 Hz / ±4 g / ±500 dps）。
+>
+> **舵机参数独立**：型号相关的中位/方向/行程/脉宽范围全部集中在
+> [`include/servo_profile.h`](include/servo_profile.h)，当前是 PTK7452MG 配置；测试新舵机时
+> 只改这一个文件。SuperMini 硬件配置与转接板见
+> [`../../hardware/s3mini-lsm6ds3/`](../../hardware/s3mini-lsm6ds3/)。
 
-> 当前主固件。基于 Juxi-Technology/2dof-selfrighting-robot B 线固件（MIT/Apache-2.0），已改为 **PTK7452MG + 无源直连转接板**。
+> 自 `sr_support_b_ptk` 复制而来，基于 Juxi-Technology/2dof-selfrighting-robot B 线固件（MIT/Apache-2.0）。
 > 来源/许可：[`../../third_party/juxi-2dof/`](../../third_party/juxi-2dof/) · 教程 [`../../tutorial/zh-hans/11-reference.md`](../../tutorial/zh-hans/11-reference.md)  
 > 状态：**已编译并烧录**（PlatformIO 6.2.0 + espressif32 8.0.0 + Arduino core 3.3.12；RAM 7.6%，Flash 13.0%；COM27 烧录 Hash verified）；**IMU `0x6A` bring-up 通过（I2C 扫描 + WHO_AM_I=0x69）**；本变体尚未在整机验证扶正。首次上电先手扶、空载、低电压。
 
