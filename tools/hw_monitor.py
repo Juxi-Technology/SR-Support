@@ -22,6 +22,8 @@ from pathlib import Path
 
 import serial
 
+from port_util import default_port
+
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "logs" / "hw_monitor.log"
 
@@ -37,7 +39,9 @@ EVENT_KEYS = ("armed", "disarmed", "pump", "push", "stand", "fall", "IMU",
 
 
 def main() -> None:
-    port = sys.argv[1] if len(sys.argv) > 1 else "COM27"
+    port = sys.argv[1] if len(sys.argv) > 1 else default_port()
+    if not port:
+        sys.exit("no serial port found; pass the port as the first argument")
     LOG.parent.mkdir(parents=True, exist_ok=True)
     s = serial.Serial(port, 115200, timeout=0.2)
     last_summary = 0.0

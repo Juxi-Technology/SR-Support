@@ -18,13 +18,20 @@ import time
 
 import serial
 
+from port_util import default_port
+
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Drive both servos to the firmware q=0 center")
-    p.add_argument("--port", default="COM27")
+    p.add_argument("--port", default=None,
+                   help="serial port (default: auto-detect)")
     p.add_argument("--baud", type=int, default=115200)
     p.add_argument("--wait", type=float, default=2.0)
     args = p.parse_args()
+    if not args.port:
+        args.port = default_port()
+    if not args.port:
+        p.error("no serial port found; connect the board or pass --port")
 
     ser = serial.Serial()
     ser.port = args.port

@@ -20,6 +20,8 @@ import time
 
 import serial
 
+from port_util import default_port
+
 UP_RE = re.compile(
     r"up\s+([-+0-9.]+)\s+([-+0-9.]+)\s+([-+0-9.]+)\s*\|\s*w\s+"
     r"([-+0-9.]+)\s+([-+0-9.]+)\s+([-+0-9.]+).*?\|\s*(\w+)\s*$"
@@ -38,7 +40,8 @@ def parse_lines(text: str):
 
 def main() -> None:
     p = argparse.ArgumentParser(description="B-line hardware check")
-    p.add_argument("--port", default="COM27")
+    p.add_argument("--port", default=None,
+                   help="serial port (default: auto-detect)")
     p.add_argument("--center", action="store_true", help="send r: re-arm at neutral")
     p.add_argument("--self-test", action="store_true", dest="self_test",
                    help="send t: both joints +0.5 / -0.5 / neutral")
@@ -47,6 +50,10 @@ def main() -> None:
     p.add_argument("--tilt", type=float, default=0.0,
                    help="log the IMU for N s; tilt the robot by hand")
     args = p.parse_args()
+    if not args.port:
+        args.port = default_port()
+    if not args.port:
+        p.error("no serial port found; connect the board or pass --port")
 
     ser = serial.Serial()
     ser.port = args.port

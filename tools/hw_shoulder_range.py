@@ -30,6 +30,7 @@ Manual-mode software limits mirror config.h (Q_SHOULDER_MIN/MAX).
 """
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import time
@@ -37,13 +38,24 @@ from datetime import datetime
 
 import serial
 
+from port_util import default_port
+
 try:
     import msvcrt                     # Windows raw console keys
     HAVE_ARROWS = True
 except ImportError:
     HAVE_ARROWS = False
 
-PORT = "COM27"
+ap = argparse.ArgumentParser(description="interactive arm zeroing tool")
+ap.add_argument("--port", default=None,
+                help="serial port (default: auto-detect)")
+ap.add_argument("--typed", action="store_true",
+                help="typed commands instead of raw arrow keys "
+                     "(for terminals where arrow keys do not register)")
+args = ap.parse_args()
+PORT = args.port or default_port()
+if not PORT:
+    sys.exit("no serial port found; connect the board or pass --port")
 BAUD = 115200
 Q_MIN, Q_MAX = -1.85, 1.82       # config.h manual clamp
 STEP = 0.05
@@ -160,7 +172,9 @@ send("m 0.000 0.000")
 pump(0.5)
 if os.name == "nt":
     os.system("")                # enable ANSI escapes in legacy consoles
-print("connected.  batteries + USB ok; watch the arm and jog with the arrows.")
+print(f"connected to {PORT}.  batteries + USB ok; watch the arm and jog with the arrows.")
+print("arrow keys doing nothing? rerun with --typed and use typed commands "
+      "(+/- shoulder, e 0.1 elbow, a q1 q2, z, k, n, q)")
 render()
 
 
@@ -244,7 +258,7 @@ def line_loop() -> None:
 
 
 try:
-    if HAVE_ARROWS:
+    if HAVE_ARROWS and not args.typed:
         key_loop()
     else:
         line_loop()

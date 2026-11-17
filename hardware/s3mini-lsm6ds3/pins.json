@@ -1,0 +1,27 @@
+{
+  "board": "ESP32-S3 SuperMini (edge half-hole pads, SMT)",
+  "imu": "LSM6DS3",
+  "imu_i2c_address": "0x6A",
+  "pins": {
+    "i2c_sda": 6,
+    "i2c_scl": 7,
+    "servo_shoulder": 4,
+    "servo_elbow": 5,
+    "status_led": 2,
+    "uart_tx": 43,
+    "uart_rx": 44
+  },
+  "edge_pads": {
+    "left": ["TX", "RX", "GP1", "GP2", "GP3", "GP4", "GP5", "GP6", "GP7"],
+    "right": ["5V", "GND", "3V3(OUT)", "GP13", "GP12", "GP11", "GP10", "GP9", "GP8"]
+  },
+  "avoid_gpio": {
+    "48": "onboard WS2818 RGB LED"
+  },
+  "notes": [
+    "only the outer edge half-hole pads are usable once soldered onto the carrier board",
+    "inner pads (B+/B-, BOOST) are treated as unusable after SMT mounting",
+    "USB-C, BOOT and RESET stay on the board - leave cutouts in the carrier board",
+    "pin numbers deliberately match the current firmware config.h; only the IMU driver/address changes"
+  ]
+}

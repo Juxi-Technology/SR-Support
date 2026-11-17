@@ -19,6 +19,8 @@ import time
 
 import serial
 
+from port_util import default_port
+
 SEQ = [
     (0.50, -1.55),
     (-1.55, -1.55),
@@ -33,9 +35,14 @@ UP_RE = re.compile(r"up\s+([-+0-9.]+)\s+([-+0-9.]+)\s+([-+0-9.]+).*?\|\s*(\w+)\s
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Scripted hardware righting")
-    p.add_argument("--port", default="COM27")
+    p.add_argument("--port", default=None,
+                   help="serial port (default: auto-detect)")
     p.add_argument("--hold", type=float, default=1.3, help="seconds per pose")
     args = p.parse_args()
+    if not args.port:
+        args.port = default_port()
+    if not args.port:
+        p.error("no serial port found; connect the board or pass --port")
 
     ser = serial.Serial()
     ser.port = args.port

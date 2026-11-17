@@ -27,6 +27,8 @@ from pathlib import Path
 
 import serial
 
+from port_util import default_port
+
 ROOT = Path(__file__).resolve().parents[1]
 LOG = ROOT / "logs" / "hw_watch.log"
 
@@ -143,9 +145,14 @@ def make_lines(st: State, port: str) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Live fixed-line SR-Support dashboard")
-    ap.add_argument("--port", default="COM27", help="serial port, e.g. COM27")
+    ap.add_argument("--port", default=None,
+                   help="serial port (default: auto-detect)")
     ap.add_argument("--baud", type=int, default=115200)
     args = ap.parse_args()
+    if not args.port:
+        args.port = default_port()
+    if not args.port:
+        p.error("no serial port found; connect the board or pass --port")
 
     ser = serial.Serial()
     ser.port = args.port

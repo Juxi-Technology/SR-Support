@@ -18,6 +18,8 @@ from pathlib import Path
 
 import serial
 
+from port_util import default_port
+
 F_RE = re.compile(
     r"^F\s+([-+0-9.]+)\s+([-+0-9.]+)\s+([-+0-9.]+)\s*\|\s*"
     r"([-+0-9.]+)\s+([-+0-9.]+)\s+([-+0-9.]+)\s*\|\s*"
@@ -28,10 +30,15 @@ F_RE = re.compile(
 
 def main() -> None:
     p = argparse.ArgumentParser(description="Capture the firmware fast log")
-    p.add_argument("--port", default="COM27")
+    p.add_argument("--port", default=None,
+                   help="serial port (default: auto-detect)")
     p.add_argument("--seconds", type=float, default=4.0)
     p.add_argument("--policy", action="store_true", help="send g before logging, s after")
     args = p.parse_args()
+    if not args.port:
+        args.port = default_port()
+    if not args.port:
+        p.error("no serial port found; connect the board or pass --port")
 
     ser = serial.Serial()
     ser.port = args.port
