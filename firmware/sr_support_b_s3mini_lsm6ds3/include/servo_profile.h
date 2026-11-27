@@ -4,9 +4,13 @@
 // limits); the rest of this firmware -- and the old sr_support_b_ptk build --
 // stay untouched.
 //
-// Current profile: PTK7452MG, 180 deg PWM, metal gear, 23.6 x 26.9 x 11.7 mm,
-// ~12.2 g, 25T, 4.8-7.4 V. Official torque 2.8/3.4/4.5 kg*cm at 4.8/6/7.4 V.
-// Center is 1520 us on many PTK batches; 500-2500 us spans about 180 deg.
+// Current profile: SG90 (9 g analog micro servo), 3-wire PWM, PHYSICAL stops
+// at about 180 deg of travel. Verified 2026-11-27 on the SuperMini hardware:
+// +-0.8 rad commanded gives ~46 deg of horn travel (standard ~10.5 us/deg),
+// and the full +-1.4 rad range stays clear of the mechanical stops.
+// SG90: 4.8-6 V, ~1.8 kg*cm at 4.8 V, plastic gears -- never park against a
+// mechanical stop, and make sure the frame does not squeeze the servo (a
+// tight mount binds the gear train and the horn stops returning to center).
 
 #pragma once
 
@@ -15,9 +19,9 @@
 // 14 bits at 50 Hz gives ~1.22 us per count; 16-bit makes ledcAttach() fail.
 #define SERVO_RES_BITS 14
 
-#define SERVO_US_PER_RAD 636.62f  // 2000 us / pi
-#define SERVO_MIN_US 500
-#define SERVO_MAX_US 2500
+#define SERVO_US_PER_RAD 572.96f  // (MAX-MIN) = 180 deg; refine after sweep
+#define SERVO_MIN_US 600
+#define SERVO_MAX_US 2400
 
 // Direction confirmed on hardware 2026-10-22: shoulder +q moves the big arm
 // toward -Y, elbow +q moves the forearm toward +X (same as the sim joints).
@@ -28,16 +32,15 @@
 // re-index (2 teeth, ~29 deg): the vertical arm sits 320 us above the servo's
 // electrical centre, leaving ~119 deg of travel toward the get-up side (us
 // down to 500) and ~60 deg the other way.
-#define SERVO_CENTER_US 1456.0f
-#define SERVO_SHOULDER_CENTER_US 1681.0f
+#define SERVO_CENTER_US 1500.0f
+#define SERVO_SHOULDER_CENTER_US 1500.0f
 
 // Joint command limits used by the policy and the scripted routine (mirrors
 // the b39h26ri_sr5 sim spec). Mechanical travel is slightly wider on the
 // short side. The shoulder horn is re-indexed ~29 deg (2 teeth on the 25T
 // spline), so the usable window is asymmetric.
-#define Q_HALF_RANGE 1.55f
-#define Q_SHOULDER_MIN (-1.85f)  // -1.07 was a config choice, not a measured
-                                 // stop (roll_neg presses to -1.45)
-#define Q_SHOULDER_MAX (1.82f)
-#define Q_ELBOW_MIN (-0.90f)
-#define Q_ELBOW_MAX (0.70f)
+#define Q_HALF_RANGE 1.45f
+#define Q_SHOULDER_MIN (-1.45f)  // SG90 physical 180 deg: stay inside +-83 deg
+#define Q_SHOULDER_MAX (1.45f)
+#define Q_ELBOW_MIN (-1.45f)
+#define Q_ELBOW_MAX (1.45f)

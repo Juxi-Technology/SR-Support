@@ -16,7 +16,7 @@
 
 > 自 `sr_support_b_ptk` 复制而来，基于 Juxi-Technology/2dof-selfrighting-robot B 线固件（MIT/Apache-2.0）。
 > 来源/许可：[`../../third_party/juxi-2dof/`](../../third_party/juxi-2dof/) · 教程 [`../../tutorial/zh-hans/11-reference.md`](../../tutorial/zh-hans/11-reference.md)  
-> 状态：**已编译并烧录**（PlatformIO 6.2.0 + espressif32 8.0.0 + Arduino core 3.3.12；RAM 7.6%，Flash 13.0%；COM27 烧录 Hash verified）；**IMU `0x6A` bring-up 通过（I2C 扫描 + WHO_AM_I=0x69）**；本变体尚未在整机验证扶正。首次上电先手扶、空载、低电压。
+> 状态：**已编译并烧录**（PlatformIO 6.2.0 + espressif32 8.0.0 + Arduino core 3.3.12；RAM 7.6%，Flash 13.0%；COM27 烧录 Hash verified）；**IMU `0x6A` bring-up 通过（I2C 扫描 + WHO_AM_I=0x69）**；**SG90 舵机 + 四方向扶正已在实机验证通过（2026-11-27，注意旧模具会压紧舵机）**。首次上电先手扶、空载、低电压。
 
 ## 1. 硬件假设
 
