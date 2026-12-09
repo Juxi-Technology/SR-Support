@@ -19,7 +19,7 @@ UartAssist pour Windows sont sur [page 03, section 3.3](./03-build-flash.md).
 | Le robot ne démarre pas après avoir été posé | Corps pas immobile, ou une main le touche | Relâchez et gardez immobile ≥0.5 s ; surveillez `getup start` |
 | Agitation immédiate / mauvaise direction | Seuil de chute déclenché en plein roulis, mauvaise classification | Posez et relâchez proprement ; réessayez |
 | L'exécution s'arrête et affiche `executor timeout` après 14 s | La référence ne s'est pas terminée | Repli normal ; nouvelle tentative automatique après 1.5 s ; conservez le journal |
-| Événements `executor re-plan` occasionnels | Repli normal après un appui `roll_neg` raté | Vérifiez si cela se termine par `done` |
+| Événements `executor re-plan` occasionnels | Repli normal après un basculement au-delà de la verticale vers l'autre côté | Vérifiez si cela se termine par `done` ; en général en 30 s ou moins |
 | Le servomoteur bourdonne / chauffe | Blocage ou cible contraignante | Envoyez `x` ou coupez l'alimentation ; vérifiez les limites et le dégagement mécanique |
 | Grincement continu du servomoteur à la mise sous tension ou en mouvement, écart important au retour au centre | Le logement de montage pince le boîtier du servomoteur, le train de pignons du MG90S accroche | Desserez ou rectifiez le logement, tournez à la main pour confirmer la liberté de mouvement avant le montage |
 | Le bras heurte le corps pendant l'auto-redressement | Mouvement d'épaule trop grand | Vérifiez `Q_SHOULDER_MAX` et le dégagement ; conservez la hauteur de base d'environ 68 mm |

@@ -27,11 +27,11 @@ description: Come usare SR-Support in ciascuna direzione di caduta, tempi di mov
 | `roll_pos` (sommità → −Y) | Leva diretta della spalla usando il lato a corsa lunga | ~3 s |
 | `roll_neg` (sommità → +Y) | **Pressione diretta a corsa completa → pompaggi a cuneo del gomito ×2 → nuovo tentativo a colpo di frusta se necessario**; nessun ribaltamento | ~2–6 s |
 
-> Il firmware precedente ribaltava `roll_neg` sopra la sommità e ri-pianificava su una sollevata
-> pitch (5–14 s); la build attuale usa lo specchio della pressione +Y, quindi tutte e quattro le
-> direzioni sono simmetriche e confrontabili in velocità. Un occasionale
-> `executor re-plan roll_neg -> ...` significa solo che quella pressione è fallita ed è scattato
-> il nuovo tentativo di fallback - è la normale rete di sicurezza.
+> Il firmware precedente faceva rotolare `roll_neg` oltre la verticale con replan (5–14 s); la
+> versione attuale preme direttamente, come specchio del meccanismo +Y. Un `executor re-plan
+> A -> B` (ad esempio dopo un rotolamento oltre la verticale verso l'altro lato) significa solo che
+> quel tentativo è entrato nel fallback: è la normale rete di sicurezza e di solito si completa
+> entro 30 s.
 
 ## 7.3 Logica dell'esecutore (nel firmware)
 

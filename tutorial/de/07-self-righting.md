@@ -29,11 +29,10 @@ description: Bedienung des SR-Support in jeder Liegerichtung, erwartete Bewegung
 | `roll_pos` (Oberseite → −Y) | Direkter Schulterhebel über die Seite mit dem langen Verfahrweg | ~3 s |
 | `roll_neg` (Oberseite → +Y) | **Direkter Druck über den vollen Verfahrweg → Ellenbogen-Keilpumpen ×2 → bei Bedarf Whip-Slam-Wiederholung**; kein Überrollen | ~2–6 s |
 
-> Frühere Firmware rollte `roll_neg` über die Oberseite und plante auf einen Pitch-Hub um
-> (5–14 s); der aktuelle Build verwendet das Spiegelbild des +Y-Drucks, sodass alle vier
-> Richtungen symmetrisch und in der Geschwindigkeit vergleichbar sind. Ein gelegentliches
-> `executor re-plan roll_neg -> ...` bedeutet nur, dass dieser Druck fehlgeschlagen ist und die
-> Fallback-Wiederholung gegriffen hat – das ist das normale Sicherheitsnetz.
+> Frühere Firmware rollte `roll_neg` über die Senkrechte und plante neu (5–14 s); der aktuelle
+> Build drückt direkt, gespiegelt zum +Y-Mechanismus. Ein `executor re-plan A -> B` (z. B. Rollen
+> über die Senkrechte auf die andere Seite) bedeutet nur, dass dieser Versuch in die
+> Fallback-Wiederholung gegangen ist – das normale Sicherheitsnetz, meist in 30 s erledigt.
 
 ## 7.3 Ausführer-Logik (in der Firmware)
 

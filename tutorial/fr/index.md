@@ -51,14 +51,16 @@ Ce tutoriel s'adresse à deux publics — choisissez le parcours qui vous corres
 - Une alimentation de servomoteurs (5 V / ≥5 A) et un câble de données USB-C ;
 - Un ordinateur avec PlatformIO et les outils côté ordinateur installés selon [la page 02](./02-environment.md).
 
-## État vérifié (2026-12-07)
+## État vérifié (2026-12-09)
 
 Le cycle chute → redressement a réussi sur le robot réel dans les quatre directions
-(SuperMini + LSM6DS3 + MG90S), chaque fois sous la forme d'un **redressement
-direct** (sans culbute). La calibration du point zéro aux flèches avec persistance en NVS hors
-tension ([page 05](./05-zero-tool.md)), la page d'état WiFi avec provisionnement sur le réseau
-domestique ([page 08](./08-wifi.md)) et le jumeau en direct de la simulation MuJoCo
-([page 09](./09-mujoco.md)) ont tous été vérifiés sur le robot réel.
+(SuperMini + LSM6DS3 + MG90S) : la plupart des redressements sont **directs** (environ 3 s) ;
+quand le corps bascule parfois au-delà de la verticale vers l'autre côté, le repli de replan de
+pose termine le mouvement ; lors du retest du 2026-12-09, les 6 basculements se sont tous
+terminés debout (2 du premier coup, le plus long environ 28 s). La calibration du point zéro
+aux flèches avec persistance en NVS hors tension ([page 05](./05-zero-tool.md)), la page d'état
+WiFi avec provisionnement sur le réseau domestique ([page 08](./08-wifi.md)) et le jumeau en
+direct de MuJoCo ([page 09](./09-mujoco.md)) ont aussi été vérifiés sur matériel.
 
 ## Sécurité
 

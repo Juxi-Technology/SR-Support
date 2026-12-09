@@ -19,7 +19,7 @@ Tools / der Windows-UartAssist-Download stehen auf [Seite 03, Abschnitt 3.3](./0
 | Roboter startet nach dem Ablegen nicht | Körper nicht ruhig, oder eine Hand berührt ihn | Loslassen und ≥0,5 s still halten; auf `getup start` achten |
 | Sofortiges Umsichschlagen / falsche Richtung | Fall-Gate mitten im Rollen ausgelöst, Fehlklassifikation | Sauber ablegen und loslassen; erneut versuchen |
 | Lauf stoppt und gibt nach 14 s `executor timeout` aus | Referenz nicht abgeschlossen | Normaler Fallback; automatische Wiederholung nach 1,5 s; Protokoll aufbewahren |
-| Gelegentliche `executor re-plan`-Ereignisse | Normaler Fallback nach einem fehlgeschlagenen `roll_neg`-Druck | Prüfen, ob es mit `done` endet |
+| Gelegentliche `executor re-plan`-Ereignisse | Normaler Fallback, wenn die Bewegung über die Senkrechte auf die andere Seite rollt | Prüfen, ob es mit `done` endet; dauert meist höchstens 30 s |
 | Servo brummt / wird heiß | Blockieren oder klemmendes Ziel | `x` senden oder Strom unterbrechen; Grenzen und mechanischen Freiraum prüfen |
 | Servo brummt beim Einschalten oder bei Bewegungen dauerhaft, große Abweichung von der Mitte | Die Aufnahme klemmt das Servogehäuse ein, das Getriebe des MG90S stockt | Aufnahme lösen oder nacharbeiten, den Servo von Hand drehen und erst montieren, wenn er leicht läuft |
 | Arm stößt bei der Selbstaufrichtung an den Körper | Große Schulterbewegung | `Q_SHOULDER_MAX` und Freiraum prüfen; Basishöhe von ~68 mm einhalten |

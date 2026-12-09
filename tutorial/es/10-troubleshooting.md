@@ -19,7 +19,7 @@ descarga de UartAssist para Windows están en la [página 03, sección 3.3](./03
 | El robot no arranca tras colocarlo | El cuerpo no está quieto, o una mano lo toca | Suelta y mantén quieto ≥0.5 s; espera `getup start` |
 | Agitación inmediata / dirección incorrecta | La condición de caída se disparó a mitad de rodadura, clasificación errónea | Colócalo y suéltalo limpiamente; reintenta |
 | La ejecución se detiene e imprime `executor timeout` tras 14 s | La referencia no terminó | Respaldo normal; reintento automático tras 1.5 s; conserva el registro |
-| Eventos `executor re-plan` ocasionales | Respaldo normal tras una presión de `roll_neg` fallida | Comprueba si termina con `done` |
+| Eventos `executor re-plan` ocasionales | Respaldo normal tras rodar más allá de la vertical hacia el otro lado | Comprueba si termina con `done`; suele completarse en 30 s o menos |
 | El servo zumba / se calienta | Bloqueo o objetivo que agarrota | Envía `x` o corta la alimentación; comprueba límites y holgura mecánica |
 | Al encender o durante el movimiento el servo zumba de forma continua y vuelve al centro con mucho error | El alojamiento pinza la carcasa del servo y el tren de engranajes del MG90S se atasca | Afloja o retoca el alojamiento, gira el brazo a mano para confirmar que se mueve con suavidad y vuelve a montarlo |
 | El brazo golpea el cuerpo durante el auto-enderezamiento | Movimiento grande del hombro | Comprueba `Q_SHOULDER_MAX` y la holgura; mantén la altura de base de ~68 mm |

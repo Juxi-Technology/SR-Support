@@ -61,15 +61,16 @@ No se incluye ningún URDF; para usar ROS, exporta uno desde el CAD/las mallas d
 > directamente, y el recorte final lo aplica el límite PWM de 600–2400 µs; los valores de las
 > secuencias están sincronizados valor a valor con `training/b_line/getup_reference_b39.py`.
 
-## 11.4 Estado verificado e inspección de fábrica (2026-12-07)
+## 11.4 Estado verificado e inspección de fábrica (2026-12-09, repetición)
 
 - **Inspección de fábrica**: cada unidad acabada completa antes de enviarse: ceros de servo
   definidos y grabados por unidad según la [página 05](./05-zero-tool.md) en NVS, calibración de
   cero de giroscopio y acelerómetro de la IMU (NVS), y prueba de incorporación en las cuatro
   direcciones;
-- Las cuatro direcciones de incorporación pasan en el robot real (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  todas como **incorporación directa** (sin volcar por encima),
-  en unos 1–6 s;
+- Las cuatro direcciones de incorporación pasan en el robot real (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S):
+  la mayoría son **incorporaciones directas** (unos 3 s); si el cuerpo rueda ocasionalmente más allá
+  de la vertical, el respaldo de replan de pose la completa (repetición 2026-12-09: los 6 vuelcos
+  terminaron de pie, 2 a la primera, el más largo unos 28 s);
 - Receta final de `roll_neg`: presión directa a recorrido completo + bombeos de cuña de codo ×2,
   con reintento de latigazo como respaldo (el esquema anterior de volcar por encima + replanificar
   queda retirado);

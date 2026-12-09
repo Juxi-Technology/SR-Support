@@ -61,14 +61,15 @@ Nenhum URDF é incluído; para uso com ROS, exporte um a partir do CAD/malhas ac
 > fim, cortados pelo limite de PWM de 600–2400 µs; os valores da sequência são idênticos, valor a
 > valor, aos de `training/b_line/getup_reference_b39.py`.
 
-## 11.4 Status verificado e inspeção de fábrica (2026-12-07)
+## 11.4 Status verificado e inspeção de fábrica (2026-12-09, reteste)
 
 - **Inspeção de fábrica**: cada unidade pronta passa, antes do envio, por — zero dos servos
   definido e gravado por unidade ([página 05](./05-zero-tool.md)), calibração dos zeros do
   giroscópio e do acelerômetro da IMU (NVS) e teste de endireitamento nas quatro direções;
-- O endireitamento real passou nas quatro direções (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  todos como **endireitamento direto** (sem necessidade de
-  rolar), em cerca de 1–6 s;
+- O endireitamento real passou nas quatro direções (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S):
+  na maioria das vezes é **endireitamento direto** (cerca de 3 s); se o corpo rolar além da vertical
+  para o outro lado, o fallback de replanejamento de pose conclui (reteste 2026-12-09: os 6 tombos
+  terminaram em pé, 2 de primeira, o mais longo cerca de 28 s);
 - Receita final de `roll_neg`: pressão direta de curso total + bombeamentos de cunha com o cotovelo ×2,
   com nova tentativa de whip-slam em caso de falha (o esquema anterior de rolar + replanejar foi
   aposentado);

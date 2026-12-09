@@ -27,11 +27,11 @@ description: Cómo operar el SR-Support en cada dirección de caída, tiempos de
 | `roll_pos` (arriba → −Y) | Palanca directa del hombro usando el lado de recorrido largo | ~3 s |
 | `roll_neg` (arriba → +Y) | **Presión directa a recorrido completo → bombeos de cuña de codo ×2 → reintento de latigazo si hace falta**; sin volcar por encima | ~2–6 s |
 
-> El firmware anterior volcaba `roll_neg` por encima y replanificaba a un levantamiento de pitch
-> (5–14 s); la compilación actual usa el espejo de la presión de +Y, así que las cuatro
-> direcciones son simétricas y comparables en velocidad. Un ocasional
-> `executor re-plan roll_neg -> ...` solo significa que esa presión falló y entró el reintento de
-> respaldo: es la red de seguridad normal.
+> El firmware anterior rodaba `roll_neg` por encima de la vertical y lo replanificaba (5–14 s);
+> la versión actual presiona directamente, en espejo del mecanismo de +Y. Un `executor re-plan
+> A -> B` (por ejemplo, tras rodar más allá de la vertical hacia el otro lado) solo significa que
+> ese intento entró en el reintento de respaldo: es la red de seguridad normal, y suele
+> completarse en 30 s o menos.
 
 ## 7.3 Lógica del ejecutor (en el firmware)
 

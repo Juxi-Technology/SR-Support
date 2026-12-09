@@ -61,14 +61,16 @@ Não é incluído nenhum URDF; para utilização com ROS, exporte um a partir do
 > executor e acabam por ser cortados pelo limite da saída PWM de 600–2400 µs; os valores das
 > sequências coincidem ponto por ponto com `training/b_line/getup_reference_b39.py`.
 
-## 11.4 Estado verificado e inspeção de fábrica (2026-12-07)
+## 11.4 Estado verificado e inspeção de fábrica (2026-12-09, reteste)
 
 - **Inspeção de fábrica**: cada unidade acabada passa, antes do envio, por — zeros dos servos
   definidos unidade a unidade e gravados na NVS conforme a [página 05](./05-zero-tool.md),
   calibração do zero do giroscópio e do acelerómetro da IMU (NVS) e um teste de levantamento nas
   quatro direções;
-- O levantamento no robô real passa nas quatro direções (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  sempre com **levantamento direto** (sem rolamento), em cerca de 1–6 s;
+- O levantamento no robô real passa nas quatro direções (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S):
+  na maioria das vezes é **levantamento direto** (cerca de 3 s); se o corpo rolar além da vertical
+  para o outro lado, o recurso de replaneamento de pose conclui (reteste 2026-12-09: os 6
+  tombamentos terminaram de pé, 2 à primeira, o mais longo cerca de 28 s);
 - Receita final do `roll_neg`: pressão direta a todo o curso + bombeamentos de cunha do
   cotovelo ×2, com nova tentativa whip-slam em caso de falha (o esquema anterior de «rolar por
   cima + replaneamento» foi abandonado);

@@ -19,8 +19,7 @@ SR-Support is a 2-DOF (shoulder + elbow) active self-righting device:
   upright; `roll_neg` additionally uses elbow-wedge pumps and a whip-slam fallback;
 - **Fallbacks**: 14 s timeout, pose re-planning and automatic retry after the fall gate;
   `roll_neg` uses per-stage adaptive holds and exits to retract as soon as it is upright;
-- **Verified**: four directions stand up directly in about 1-6 s; the same model drives the
-  MuJoCo simulation and the live hardware twin ([page 09](./09-mujoco.md)).
+- **Verified**: all four get-up directions are verified on the real robot: most get-ups are direct (about 3 s), and occasional over-rolls are caught by the pose-replan fallback (at most about 28 s in the 2026-12-09 re-test); the same model drives the MuJoCo simulation and the live hardware twin ([page 09](./09-mujoco.md)).
 
 ## 1.2 Overview
 

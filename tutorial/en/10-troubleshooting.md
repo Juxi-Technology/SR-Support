@@ -19,7 +19,7 @@ download are on [page 03, section 3.3](./03-build-flash.md).
 | Robot does not start after being placed | Body not still, or a hand is touching it | Release and keep still for ≥0.5 s; watch for `getup start` |
 | Immediate flailing / wrong direction | Fall gate triggered mid-roll, misclassification | Place and release cleanly; retry |
 | Run stops and prints `executor timeout` after 14 s | Reference did not finish | Normal fallback; automatic retry after 1.5 s; keep the log |
-| Occasional `executor re-plan` events | Normal fallback after a failed `roll_neg` press | Check whether it ends with `done` |
+| Occasional `executor re-plan` events | Normal fallback after the motion rolls past upright to the other side | Check whether it ends with `done`; usually completes within 30 s |
 | Servo buzzes / heats up | Stall or binding target | Send `x` or cut power; check limits and mechanical clearance |
 | Continuous servo buzz at power-up or during motion, large centering error | The servo bay pinches the case; MG90S gear train binds | Loosen or relieve the bay; turn it by hand to confirm it runs freely before mounting |
 | Arm hits the body during self-righting | Large shoulder motion | Check `Q_SHOULDER_MAX` and clearance; keep the ~68 mm base height |

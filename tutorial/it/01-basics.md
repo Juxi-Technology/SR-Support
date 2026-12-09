@@ -22,9 +22,7 @@ SR-Support è un dispositivo auto-raddrizzante attivo a 2-DOF (spalla + gomito):
 - **Ripieghi**: timeout di 14 s, ri-pianificazione della posa e nuovo tentativo automatico dopo
   la soglia di caduta; `roll_neg` usa mantenimenti adattivi per stadio ed esce in ritrazione
   appena è in posizione eretta;
-- **Verificato**: le quattro direzioni si rialzano direttamente in circa 1–6 s; lo stesso
-  modello guida la simulazione MuJoCo e il gemello digitale in tempo reale dell'hardware
-  ([pagina 09](./09-mujoco.md)).
+- **Verificato**: tutte e quattro le direzioni sono verificate sul robot reale: il più delle volte rialzata diretta (circa 3 s), e i rotolamenti occasionali vengono recuperati dal fallback di replan di posa (al massimo circa 28 s nel retest del 2026-12-09); lo stesso modello guida la simulazione MuJoCo e il gemello digitale in tempo reale dell'hardware ([pagina 09](./09-mujoco.md)).
 
 ## 1.2 Panoramica
 

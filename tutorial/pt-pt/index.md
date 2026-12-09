@@ -52,14 +52,16 @@ Este tutorial serve dois públicos — escolha o percurso que se aplica ao seu c
 - Um computador com o PlatformIO e as ferramentas do lado do computador instalados conforme a
   [página 02](./02-environment.md).
 
-## Estado verificado (2026-12-07)
+## Estado verificado (2026-12-09)
 
 As quatro direções de queda e levantamento foram verificadas no robô real
-(SuperMini + LSM6DS3 + MG90S), sempre com **levantamento direto** (sem rolamento). A calibração do ponto
-zero com teclas de seta e a persistência na NVS após corte de energia
-([página 05](./05-zero-tool.md)), a página de estado WiFi com aprovisionamento da rede doméstica
-([página 08](./08-wifi.md)) e a simulação MuJoCo com o gémeo ao vivo
-([página 09](./09-mujoco.md)) foram também verificadas no hardware real.
+(SuperMini + LSM6DS3 + MG90S): na maioria das vezes o levantamento é **direto** (cerca de 3 s);
+quando o corpo ocasionalmente rola além da vertical para o outro lado, o recurso de
+replaneamento de pose conclui; no reteste de 2026-12-09, os 6 tombamentos terminaram todos de pé
+(2 à primeira, o mais longo cerca de 28 s). A calibração do ponto zero com teclas de seta e a
+persistência na NVS após corte de energia ([página 05](./05-zero-tool.md)), a página de estado
+WiFi com aprovisionamento da rede doméstica ([página 08](./08-wifi.md)) e a simulação MuJoCo com
+o gémeo ao vivo ([página 09](./09-mujoco.md)) também foram verificadas no hardware.
 
 ## Segurança
 

@@ -50,13 +50,16 @@ This tutorial serves two audiences - pick the path that matches yours:
 - A servo power supply (5 V / ≥5 A) and a USB-C data cable;
 - A computer with the environment from [page 02](./02-environment.md).
 
-## Verified status (2026-12-07)
+## Verified status (2026-12-09)
 
 The fall-and-get-up test has passed in all four directions on the real robot
-(SuperMini + LSM6DS3 + MG90S), each as a **direct get-up** (no roll-over needed). Arrow-key zero
-calibration with NVS persistence across power cycles ([page 05](./05-zero-tool.md)), the WiFi
-status page and home-network provisioning ([page 08](./08-wifi.md)), and the MuJoCo live twin
-([page 09](./09-mujoco.md)) have all been verified on hardware.
+(SuperMini + LSM6DS3 + MG90S): most get-ups are **direct** (about 3 s), and when the body
+occasionally rolls past upright to the other side the pose-replan fallback completes the
+get-up; in the 2026-12-09 re-test all 6 tips ended standing (2 on the first attempt, longest
+about 28 s). Arrow-key zero calibration with NVS persistence across power cycles
+([page 05](./05-zero-tool.md)), the WiFi status page and home-network provisioning
+([page 08](./08-wifi.md)), and the MuJoCo live twin ([page 09](./09-mujoco.md)) have all
+been verified on hardware.
 
 ## Safety
 

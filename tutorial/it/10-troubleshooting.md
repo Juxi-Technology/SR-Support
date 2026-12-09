@@ -19,7 +19,7 @@ download di UartAssist per Windows sono alla [pagina 03, sezione 3.3](./03-build
 | Il robot non parte dopo essere stato posato | Corpo non fermo, o una mano lo tocca | Lascialo e tienilo fermo per ≥0.5 s; osserva `getup start` |
 | Agitazione immediata / direzione sbagliata | Soglia di caduta attivata a metà rotolamento, classificazione errata | Posiziona e lascia pulitamente; riprova |
 | L'esecuzione si ferma e stampa `executor timeout` dopo 14 s | La sequenza di riferimento non è terminata | Fallback normale; nuovo tentativo automatico dopo 1.5 s; conserva il log |
-| Occasionali eventi `executor re-plan` | Fallback normale dopo una pressione `roll_neg` fallita | Controlla se termina con `done` |
+| Occasionali eventi `executor re-plan` | Fallback normale dopo un rotolamento oltre la verticale verso l'altro lato | Controlla se termina con `done`; di solito si completa entro 30 s |
 | Il servomotore ronza / si surriscalda | Stallo o target in blocco | Invia `x` o togli alimentazione; controlla i limiti e il gioco meccanico |
 | All'accensione o durante il movimento il servomotore ronza di continuo e il centro è molto fuori | L'alloggiamento stringe la scocca del servomotore e il riduttore dell'MG90S si impunta | Allenta o rifinisci l'alloggiamento, verifica a mano che il movimento sia fluido e poi rimonta |
 | Il braccio urta il corpo durante l'auto-raddrizzamento | Movimento ampio della spalla | Controlla `Q_SHOULDER_MAX` e il gioco; mantieni l'altezza della base di ~68 mm |

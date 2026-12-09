@@ -19,7 +19,7 @@ UartAssist para Windows estão na [página 03, seção 3.3](./03-build-flash.md)
 | O robô não inicia após ser posicionado | Corpo não está parado, ou uma mão o está tocando | Solte e mantenha parado por ≥0.5 s; observe `getup start` |
 | Movimento descontrolado imediato / direção errada | Condição de queda disparada no meio de um rolamento, classificação incorreta | Posicione e solte de forma limpa; tente novamente |
 | A execução para e imprime `executor timeout` após 14 s | A referência não terminou | Fallback normal; nova tentativa automática após 1.5 s; guarde o log |
-| Eventos ocasionais de `executor re-plan` | Fallback normal após uma pressão de `roll_neg` que falhou | Verifique se termina com `done` |
+| Eventos ocasionais de `executor re-plan` | Fallback normal após rolar além da vertical para o outro lado | Verifique se termina com `done`; costuma concluir em até 30 s |
 | O servo zumbe / esquenta | Travamento ou alvo com emperramento | Envie `x` ou corte a alimentação; verifique limites e folga mecânica |
 | O servo zumbe continuamente ao energizar ou em movimento, ou erra o centro | O alojamento aperta a carcaça do servo e trava o trem de engrenagens do MG90S | Afrouxe ou ajuste o alojamento; gire o braço à mão para confirmar que está livre antes de instalar |
 | O braço bate no corpo durante o auto-endireitamento | Movimento grande do ombro | Verifique `Q_SHOULDER_MAX` e a folga; mantenha a altura da base de ~68 mm |

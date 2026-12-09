@@ -21,8 +21,7 @@ SR-Support est un dispositif actif d'auto-redressement à 2 DDL (épaule + coude
 - **Replis** : délai d'expiration de 14 s, replanification de pose et nouvelle tentative
   automatique après le seuil de chute ; `roll_neg` utilise des maintiens adaptatifs par étape et
   sort vers la rétraction dès qu'il est redressé ;
-- **Vérifié** : les quatre directions se redressent directement en 1 à 6 s environ ; le même
-  modèle pilote la simulation MuJoCo et le jumeau matériel en direct ([page 09](./09-mujoco.md)).
+- **Vérifié** : les quatre directions sont vérifiées sur le robot réel : la plupart des redressements sont directs (environ 3 s) ; les bascules occasionnelles sont rattrapées par le repli de replan de pose (au plus environ 28 s lors du retest du 2026-12-09) ; le même modèle pilote la simulation MuJoCo et le jumeau matériel en direct ([page 09](./09-mujoco.md)).
 
 ## 1.2 Vue d'ensemble
 

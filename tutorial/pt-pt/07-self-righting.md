@@ -28,11 +28,10 @@ description: Como operar o SR-Support em cada direção de queda, tempos de movi
 | `roll_pos` (topo → −Y) | Alavanca direta do ombro usando o lado de maior curso | ~3 s |
 | `roll_neg` (topo → +Y) | **Pressão direta a todo o curso → bombeamentos de cunha do cotovelo ×2 → nova tentativa whip-slam se necessário**; sem rolamento | ~2–6 s |
 
-> O firmware anterior rolava o `roll_neg` por cima e replaneava para um levantamento de pitch
-> (5–14 s); a compilação atual usa o espelho da pressão de +Y, pelo que as quatro direções são
-> simétricas e de velocidade comparável. Um `executor re-plan roll_neg -> ...` ocasional
-> significa apenas que essa pressão falhou e que o mecanismo de recurso entrou em ação — é a
-> rede de segurança normal.
+> O firmware anterior rolava o `roll_neg` por cima da vertical e replaneava (5–14 s); a versão
+> atual pressiona diretamente, espelhando o mecanismo de +Y. Um `executor re-plan A -> B` ocasional
+> (por exemplo, após rolar além da vertical para o outro lado) significa apenas que essa tentativa
+> entrou no mecanismo de recurso — é a rede de segurança normal, e costuma concluir em 30 s ou menos.
 
 ## 7.3 Lógica do executor (no firmware)
 

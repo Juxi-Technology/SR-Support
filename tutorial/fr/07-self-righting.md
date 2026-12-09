@@ -28,11 +28,11 @@ description: Comment utiliser le SR-Support dans chaque direction de chute, temp
 | `roll_pos` (haut → −Y) | Levier d'épaule direct utilisant le côté de grande course | ~3 s |
 | `roll_neg` (haut → +Y) | **Appui direct sur toute la course → pompes de coin de coude ×2 → nouvelle tentative whip-slam si nécessaire** ; sans culbute | ~2–6 s |
 
-> Les firmwares antérieurs faisaient culbuter `roll_neg` par-dessus le sommet et replanifiaient
-> vers une levée de type pitch (5–14 s) ; la version actuelle utilise le miroir de l'appui +Y, de
-> sorte que les quatre directions sont symétriques et comparables en vitesse. Un
-> `executor re-plan roll_neg -> ...` occasionnel signifie simplement que cet appui a échoué et que
-> la nouvelle tentative de repli s'est déclenchée - c'est le filet de sécurité normal.
+> L'ancien firmware faisait culbuter `roll_neg` par-dessus la verticale avec replanification (5–14 s) ;
+> la version actuelle appuie directement, en miroir du mécanisme +Y. Un `executor re-plan A -> B`
+> (par exemple après un basculement au-delà de la verticale) signifie simplement que cette
+> tentative est entrée dans le repli : c'est le filet de sécurité normal, et cela se termine en
+> général en 30 s ou moins.
 
 ## 7.3 Logique de l'exécuteur (dans le firmware)
 

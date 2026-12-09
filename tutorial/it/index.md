@@ -53,14 +53,16 @@ Questo tutorial si rivolge a due tipi di lettori: scegli il percorso che ti corr
 - un computer con PlatformIO e gli strumenti lato computer installati secondo la
   [pagina 02](./02-environment.md).
 
-## Stato verificato (2026-12-07)
+## Stato verificato (2026-12-09)
 
 Tutte e quattro le direzioni di caduta-rialzata sono state superate sul robot reale
-(SuperMini + LSM6DS3 + MG90S), tutte come **rialzata diretta** (senza bisogno di ribaltamento).
-Sono state verificate sull'hardware anche la calibrazione dello zero con i tasti freccia e la
-persistenza in NVS ([pagina 05](./05-zero-tool.md)), la pagina di stato WiFi con provisioning
-della rete domestica ([pagina 08](./08-wifi.md)) e il gemello in tempo reale della simulazione
-MuJoCo ([pagina 09](./09-mujoco.md)).
+(SuperMini + LSM6DS3 + MG90S): il più delle volte la rialzata è **diretta** (circa 3 s); se il
+corpo ogni tanto rotola oltre la verticale verso l'altro lato, il fallback di replan di posa la
+completa; nel retest del 2026-12-09 tutte le 6 cadute sono finite in piedi (2 al primo
+tentativo, la più lunga circa 28 s). Sono state verificate sull'hardware anche la calibrazione
+dello zero con i tasti freccia e la persistenza in NVS ([pagina 05](./05-zero-tool.md)), la
+pagina di stato WiFi con provisioning della rete domestica ([pagina 08](./08-wifi.md)) e il
+gemello in tempo reale della simulazione MuJoCo ([pagina 09](./09-mujoco.md)).
 
 ## Sicurezza
 

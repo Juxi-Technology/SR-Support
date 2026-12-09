@@ -50,15 +50,16 @@ Este tutorial sirve a dos públicos: elige la ruta que se ajuste al tuyo:
 - Una fuente de alimentación para servos (5 V / ≥5 A) y un cable de datos USB-C;
 - Un ordenador con PlatformIO y las herramientas del lado del PC instalados según la [página 02](./02-environment.md).
 
-## Estado verificado (2026-12-07)
+## Estado verificado (2026-12-09)
 
 La prueba de caída e incorporación ha superado en el robot real las cuatro direcciones
-(SuperMini + LSM6DS3 + MG90S), todas como **incorporación directa** (sin volcar por
-encima). También se han verificado en el robot real la calibración de punto cero con teclas de
-flecha y su persistencia en NVS ante cortes de alimentación ([página 05](./05-zero-tool.md)), la
-página de estado WiFi y el aprovisionamiento de la red doméstica
-([página 08](./08-wifi.md)) y el gemelo en vivo de la simulación MuJoCo
-([página 09](./09-mujoco.md)).
+(SuperMini + LSM6DS3 + MG90S): la mayoría de las incorporaciones son **directas** (unos 3 s) y,
+cuando el cuerpo ocasionalmente rueda más allá de la vertical hacia el otro lado, el respaldo de
+replan de pose la completa; en la repetición del 2026-12-09 los 6 vuelcos terminaron de pie
+(2 a la primera, el más largo unos 28 s). También se han verificado en el robot real la
+calibración de punto cero con teclas de flecha y su persistencia en NVS ([página 05](./05-zero-tool.md)),
+la página de estado WiFi con aprovisionamiento de la red doméstica ([página 08](./08-wifi.md)) y
+el gemelo en vivo de MuJoCo ([página 09](./09-mujoco.md)).
 
 ## Seguridad
 

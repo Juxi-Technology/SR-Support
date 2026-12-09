@@ -50,14 +50,16 @@ Este tutorial atende a dois públicos — escolha o caminho que corresponde ao s
 - Uma fonte de alimentação para os servos (5 V / ≥5 A) e um cabo de dados USB-C;
 - Um computador com o PlatformIO e as ferramentas do lado do computador instalados conforme a [página 02](./02-environment.md).
 
-## Status verificado (2026-12-07)
+## Status verificado (2026-12-09)
 
 As quatro direções de queda—endireitamento foram verificadas no robô real
-(SuperMini + LSM6DS3 + MG90S), todas como **endireitamento direto** (sem necessidade de rolar). A
-calibração de zero com teclas de seta e a persistência na NVS ([página 05](./05-zero-tool.md)), a
-página de status WiFi com provisionamento para a rede doméstica ([página 08](./08-wifi.md)) e o
-gêmeo ao vivo da simulação MuJoCo ([página 09](./09-mujoco.md)) também já foram verificados no
-hardware real.
+(SuperMini + LSM6DS3 + MG90S): na maioria das vezes o endireitamento é **direto** (cerca de
+3 s); quando o corpo ocasionalmente rola além da vertical para o outro lado, o fallback de
+replanejamento de pose conclui; no reteste de 2026-12-09, os 6 tombos terminaram todos em pé
+(2 de primeira, o mais longo cerca de 28 s). A calibração de zero com teclas de seta e a
+persistência na NVS ([página 05](./05-zero-tool.md)), a página de status WiFi com provisionamento
+para a rede doméstica ([página 08](./08-wifi.md)) e o gêmeo ao vivo da simulação MuJoCo
+([página 09](./09-mujoco.md)) também já foram verificados no hardware.
 
 ## Segurança
 

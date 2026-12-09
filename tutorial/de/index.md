@@ -50,14 +50,16 @@ Dieses Tutorial bedient zwei Zielgruppen – wählen Sie den Pfad, der zu Ihnen 
 - Ein Servo-Netzteil (5 V / ≥5 A) und ein USB-C-Datenkabel;
 - Ein Computer mit der Umgebung aus [Seite 02](./02-environment.md).
 
-## Verifizierter Stand (2026-12-07)
+## Verifizierter Stand (2026-12-09)
 
 Alle vier Sturz-/Aufrichtrichtungen wurden am realen Roboter bestanden
-(SuperMini + LSM6DS3 + MG90S), jeweils als **direktes Aufstehen** (kein Überrollen nötig). Die
-Pfeiltasten-Nullpunktkalibrierung mit NVS-Persistenz über einen Netzzyklus hinweg
-([Seite 05](./05-zero-tool.md)), die WLAN-Statusseite mit Einrichtung im Heimnetz
-([Seite 08](./08-wifi.md)) und der MuJoCo-Live-Zwilling ([Seite 09](./09-mujoco.md)) sind
-ebenfalls am realen Gerät verifiziert.
+(SuperMini + LSM6DS3 + MG90S): meistens **direktes Aufstehen** (etwa 3 s); rollt der Körper
+gelegentlich über die Senkrechte auf die andere Seite, schließt der Pose-Replan-Fallback den
+Vorgang ab (Nachtest 2026-12-09: alle 6 Kippversuche endeten im Stand, 2 beim ersten
+Versuch, längster etwa 28 s). Die Pfeiltasten-Nullpunktkalibrierung mit NVS-Persistenz über
+einen Netzzyklus hinweg ([Seite 05](./05-zero-tool.md)), die WLAN-Statusseite mit Einrichtung
+im Heimnetz ([Seite 08](./08-wifi.md)) und der MuJoCo-Live-Zwilling ([Seite 09](./09-mujoco.md))
+sind ebenfalls hardware-verifiziert.
 
 ## Sicherheit
 

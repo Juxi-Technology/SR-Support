@@ -61,13 +61,15 @@ Nessun URDF è incluso; per l'uso con ROS, esportane uno dal CAD/dalle mesh qui 
 > infine tagliati dai limiti PWM 600–2400 µs; i valori delle sequenze sono identici a quelli di
 > `training/b_line/getup_reference_b39.py`.
 
-## 11.4 Stato verificato e ispezione di fabbrica (2026-12-07)
+## 11.4 Stato verificato e ispezione di fabbrica (2026-12-09, retest)
 
 - **Ispezione di fabbrica**: ogni unità finita riceve: zeri dei servomotori definiti e memorizzati
   per unità ([pagina 05](./05-zero-tool.md)), calibrazione di zero di giroscopio + accelerometro
   (NVS) e un test di rialzata nelle quattro direzioni prima della spedizione;
-- Tutte e quattro le direzioni sono superate sul robot reale (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  ciascuna come **rialzata diretta** (senza ribaltamento), in circa 1–6 s;
+- Tutte e quattro le direzioni sono superate sul robot reale (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S):
+  il più delle volte è **rialzata diretta** (circa 3 s); se il corpo rotola oltre la verticale verso
+  l'altro lato, il fallback di replan di posa la completa (retest 2026-12-09: tutte le 6 cadute
+  finite in piedi, 2 al primo tentativo, la più lunga circa 28 s);
 - ricetta finale di `roll_neg`: pressione diretta a corsa completa + pompaggi a cuneo del gomito
   ×2, nuovo tentativo a colpo di frusta come fallback (lo schema precedente con ribaltamento +
   ri-pianificazione è ritirato);

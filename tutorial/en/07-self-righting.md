@@ -28,9 +28,9 @@ description: How to operate SR-Support in each fallen direction, expected motion
 | `roll_neg` (top → +Y) | **Full-travel direct press → elbow-wedge pumps ×2 → whip-slam retry if needed**; no roll-over | ~2–6 s |
 
 > Earlier firmware rolled `roll_neg` over the top and re-planned to a pitch lift (5–14 s); the
-> current build uses the mirror of the +Y press, so all four directions are symmetric and
-> comparable in speed. An occasional `executor re-plan roll_neg -> ...` just means that press
-> failed and the fallback retry kicked in - that is the normal safety net.
+> current build presses directly, mirroring the +Y-side mechanism. An `executor re-plan A -> B`
+> (e.g. rolling past upright to the other side) means that attempt entered the fallback retry -
+> that is the normal safety net, and it usually completes within 30 s.
 
 ## 7.3 Executor logic (in firmware)
 

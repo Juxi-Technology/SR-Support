@@ -62,13 +62,15 @@ No URDF is bundled; for ROS use, export one from the CAD/meshes above.
 > the PWM 600–2400 µs clamp; the sequence values are value-for-value synced with
 > `training/b_line/getup_reference_b39.py`.
 
-## 11.4 Verified status and factory inspection (2026-12-07)
+## 11.4 Verified status and factory inspection (2026-12-09 re-test)
 
 - **Factory inspection**: every finished unit, before shipping - servo zeros defined per unit
   and saved to NVS ([page 05](./05-zero-tool.md)), IMU gyro and accelerometer zero calibration
   (NVS), and a get-up test in all four directions;
-- All four get-up directions passed on the real robot (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  each as a **direct get-up** (no roll-over), about 1–6 s;
+- All four get-up directions passed on the real robot (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S):
+  most get-ups are **direct** (about 3 s); when the body occasionally rolls past upright to the
+  other side, the pose-replan fallback completes it (2026-12-09 re-test: all 6 tips ended
+  standing, 2 first-try, longest about 28 s);
 - `roll_neg` final recipe: full-travel direct press + elbow-wedge pumps ×2, whip-slam retry as
   fallback (the earlier roll-over + re-plan scheme is retired);
 - The attitude pipeline was additionally corrected with IMU accel-zero calibration (see

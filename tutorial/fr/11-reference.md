@@ -63,15 +63,16 @@ ci-dessus.
 > par l'exécuteur, puis écrêtés par la limite PWM 600–2400 µs ; les valeurs des séquences sont
 > synchronisées à l'identique avec `training/b_line/getup_reference_b39.py`.
 
-## 11.4 État vérifié et inspection d'usine (2026-12-07)
+## 11.4 État vérifié et inspection d'usine (2026-12-09, retest)
 
 - **Inspection d'usine** : chaque unité finie reçoit avant expédition - zéros des servomoteurs
   définis par unité selon [la page 05](./05-zero-tool.md) et écrits en NVS, calibration des zéros
   gyroscope + accéléromètre de l'IMU (NVS), et test de redressement dans les quatre directions
   réussi sur chaque unité ;
-- Le redressement réel a réussi dans les quatre directions (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  chaque fois sous la forme d'un **redressement direct** (sans culbute), en
-  environ 1–6 s ;
+- Le redressement réel a réussi dans les quatre directions (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S) :
+  la plupart sont des **redressements directs** (environ 3 s) ; en cas de basculement au-delà de la
+  verticale, le repli par replan de pose termine le mouvement (retest 2026-12-09 : les 6
+  basculements ont fini debout, 2 du premier coup, le plus long environ 28 s) ;
 - Recette finale de `roll_neg` : appui direct sur toute la course + pompes de coin de coude ×2,
   nouvelle tentative whip-slam en repli (l'ancien schéma « culbute par-dessus le sommet +
   replanification de pose » est abandonné) ;

@@ -21,8 +21,7 @@ SR-Support ist ein aktives Selbstaufrichtungsgerät mit 2 DOF (Schulter + Ellenb
 - **Fallbacks**: 14-s-Timeout, Neuplanung der Pose und automatischer Wiederholungsversuch nach dem
   Fall-Gate; `roll_neg` verwendet stufenweise adaptive Haltezeiten und geht zum Einfahren über,
   sobald es aufrecht steht;
-- **Verifiziert**: vier Richtungen stehen direkt in etwa 1–6 s auf; dasselbe Modell treibt die
-  MuJoCo-Simulation und den Live-Zwilling der Hardware an ([Seite 09](./09-mujoco.md)).
+- **Verifiziert**: alle vier Aufrichtrichtungen sind am realen Roboter verifiziert: meist direktes Aufstehen (etwa 3 s); gelegentliches Überrollen fängt der Pose-Replan-Fallback auf (beim Nachtest am 2026-12-09 höchstens etwa 28 s); dasselbe Modell treibt die MuJoCo-Simulation und den Live-Zwilling der Hardware an ([Seite 09](./09-mujoco.md)).
 
 ## 1.2 Übersicht
 

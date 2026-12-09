@@ -61,13 +61,15 @@ Es ist keine URDF enthalten; für die ROS-Nutzung exportieren Sie eine aus dem C
 > letztlich durch die PWM-Grenzen 600–2400 µs. Die Sequenzwerte sind wertgleich mit
 > `training/b_line/getup_reference_b39.py`.
 
-## 11.4 Verifizierter Stand und Werksprüfung (2026-12-07)
+## 11.4 Verifizierter Stand und Werksprüfung (2026-12-09, Nachtest)
 
 - **Werksprüfung**: Jedes fertige Gerät erhält vor der Auslieferung – pro Gerät definierte und in
   NVS gespeicherte Servo-Nullpunkte ([Seite 05](./05-zero-tool.md)), Gyro- +
   Beschleunigungs-Nullpunkt-Kalibrierung (NVS) und einen Aufrichtest in vier Richtungen;
-- Alle vier Aufrichtrichtungen wurden am realen Roboter bestanden (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
-  jeweils als **direktes Aufstehen** (kein Überrollen), etwa 1–6 s;
+- Alle vier Aufrichtrichtungen wurden am realen Roboter bestanden (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S):
+  meistens **direktes Aufstehen** (etwa 3 s); rollt der Körper gelegentlich über die Senkrechte auf
+  die andere Seite, schließt der Pose-Replan-Fallback den Vorgang ab (Nachtest 2026-12-09: alle
+  6 Kippversuche endeten im Stand, 2 beim ersten Versuch, längster etwa 28 s);
 - Endgültiges `roll_neg`-Rezept: direkter Druck über den vollen Verfahrweg + Ellenbogen-Keilpumpen
   ×2, Whip-Slam-Wiederholung als Fallback (das frühere Überroll- + Neuplanungs-Schema ist außer
   Betrieb);
