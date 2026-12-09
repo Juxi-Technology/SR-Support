@@ -62,8 +62,7 @@ Download stehen auf [Seite 03, Abschnitt 3.3](./03-build-flash.md).)
 
 - Hängt Ereignisse und Telemetrie-Zusammenfassungen im 5-Sekunden-Takt an `logs/hw_monitor.log` an;
 - Zeichnet `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost` usw. auf;
-- Prüft die Servo-Grenzwerte (Schulter `[-1.85,+1.82]`, Ellenbogen `±1.55`) und schreibt
-  `!! VIOLATION`;
+- Prüft die Gelenkwinkel automatisch auf Grenzverletzungen und schreibt `!! VIOLATION`;
 - Während der Ausführer läuft, gibt es alle 0,2 s einen Trace aus:
 
 ```text

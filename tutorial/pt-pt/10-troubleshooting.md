@@ -14,7 +14,7 @@ transferência do UartAssist para Windows estão na
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
-| `waiting for IMU startup 5000 ms...` e depois `IMU not ready` | Arranque lento da IMU, cablagem defeituosa, endereço errado | Aguarde 5–10 s; verifique 3V3, SDA=GPIO6 / SCL=GPIO7, endereço 0x23 |
+| A série imprime primeiro `IMU not ready; retrying for up to 2 s...` e depois `IMU not found; check wiring/address 0x6A` | Cablagem da IMU defeituosa, endereço errado, CS/SA0 mal ligados | Verifique a alimentação 3V3, SDA=GP6 / SCL=GP7, `CS`→3V3, `SA0`→GND; o módulo tem de ser um LSM6DS3 (WHO_AM_I 0x69) |
 | `IMU lost -> bus reset + re-init` repetido | Fios I²C longos ou soltos | Encurte os fios, volte a assentar as ligações |
 | A gravação falha com `could not open port` / `Access is denied` | Porta série ocupada pelo monitor/monitor série | Feche primeiro o `hw_monitor.py` ou o monitor série |
 | O robô não arranca depois de colocado | Corpo não está imóvel, ou uma mão está a tocá-lo | Largue e mantenha imóvel ≥0.5 s; observe `getup start` |
@@ -22,6 +22,7 @@ transferência do UartAssist para Windows estão na
 | A execução para e imprime `executor timeout` após 14 s | A referência não terminou | Recurso normal; nova tentativa automática após 1.5 s; guarde o registo |
 | Eventos `executor re-plan` ocasionais | Recurso normal após uma pressão `roll_neg` falhada | Verifique se termina com `done` |
 | O servo zumbe / aquece | Bloqueio ou alvo que prende | Envie `x` ou corte a alimentação; verifique os limites e a folga mecânica |
+| Zumbido contínuo do servo ao ligar ou a mover-se, com grande desvio no centro | O alojamento aperta a carcaça do servo e bloqueia o conjunto de engrenagens do MG90S | Solte ou corrija o alojamento e, depois de confirmar à mão que roda suavemente, volte a montar |
 | O braço bate no corpo durante o auto-endireitamento | Movimento grande do ombro | Verifique `Q_SHOULDER_MAX` e a folga; mantenha a altura da base de ~68 mm |
 | O `up` não corresponde à postura real (tilt persistente de 5° ou mais com o robô deitado) | Offsets de zero do acelerómetro não calibrados | Coloque o robô nivelado e envie `c` (ver [página 06, 6.2](./06-debug-and-calibrate.md)) |
 | O braço não assenta no centro visual após retrair | Zero desviado (reindexado/remontado sem refazer o ponto zero) | Refaça o ponto zero com a [ferramenta da página 05](./05-zero-tool.md) e grave-o |

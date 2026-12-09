@@ -32,24 +32,28 @@ SR-Support è un dispositivo auto-raddrizzante attivo a 2-DOF (spalla + gomito):
 |---|---|
 | Base | ~88 × 82 mm, 68 mm di altezza (piastra inferiore + supporto del servomotore di spalla, stampati in 3D) |
 | Braccio | Asse della spalla 56 mm sopra la base, gomito 40.1 mm sopra la spalla; montante dell'avambraccio ~17 cm (tubo da 12 mm) |
-| Massa | ~133 g (tabella delle masse del modello: foot 92.1 / arm1 20.7 / arm2 20.1 g, entrambi i servomotori inclusi) |
-| Spalla | PTK7452MG; limiti manuali `[-1.85, +1.82]` rad (campo del giunto nella simulazione `[-1.07, +2.07]`) |
-| Gomito | PTK7452MG; limiti manuali `[-0.90, +0.70]` rad (meccanici ~±1.55 rad) |
-| Controllore | ESP32-S3-DevKitC-1 (framework Arduino / PlatformIO) |
-| Assetto | IMU a 6 assi Juxi ICM42670P (indirizzo I²C 0x23, 100 kHz) |
-| Pilotaggio servomotori | LEDC dell'ESP32, 50 Hz, 14 bit, larghezza d'impulso 500–2500 µs |
+| Massa | ~136 g (stima dal modello v1 con 2× MG90S; fa fede la pesatura reale) |
+| Spalla | MG90S; limiti manuali e della policy ±1.45 rad (campo del giunto nella simulazione `[-1.07, +2.07]`) |
+| Gomito | MG90S; limiti manuali e della policy ±1.45 rad |
+| Controllore | ESP32-S3 SuperMini (4 MB Flash, USB-C nativo; framework Arduino / PlatformIO) |
+| Assetto | IMU a 6 assi LSM6DS3 (indirizzo I²C 0x6A, 100 kHz, WHO_AM_I 0x69) |
+| Pilotaggio servomotori | LEDC dell'ESP32, 50 Hz, 14 bit, larghezza d'impulso 600–2400 µs |
 
 ## 1.3 BOM
 
 | Categoria | Componente | Q.tà | Note |
 |---|---|---|---|
-| Struttura | Stampati in 3D: piastra inferiore, supporto del servomotore di spalla, supporto del servomotore di gomito, montante superiore | 1 ciascuno | PETG o PLA, 15% di riempimento; le squadrette sono quelle fornite con i servomotori |
-| Azionamento | Servomotore PTK7452MG 180° PWM | 2 | Ingranaggi in metallo, 25T, ~12.2 g, ~3.4 kg·cm a 6 V |
-| Controllore | ESP32-S3-DevKitC-1 | 1 | USB-C |
-| Sensore | Modulo IMU Juxi ICM42670P | 1 | Alimentazione 3.3 V |
-| Adattatore | Scheda adattatrice passiva per servomotori | 1 | GPIO → connettori a 3 pin, V+/GND in comune, senza PCA9685 |
+| Struttura | Stampati in 3D: piastra inferiore, supporto del servomotore di spalla, supporto del servomotore di gomito, montante superiore | 1 ciascuno | PETG o PLA, 15% di riempimento; gli alloggiamenti dei servomotori lasciano 0.3–0.5 mm di gioco per la sagoma MG90S; le squadrette sono quelle fornite con i servomotori |
+| Azionamento | Micro servomotore MG90S 180° PWM | 2 | Ingranaggi metallici, ~13 g; ~1.8 kg·cm a 4.8 V / 2.2 kg·cm a 6 V |
+| Controllore | ESP32-S3 SuperMini | 1 | 4 MB Flash, pad laterali a semiforo per montaggio SMD, USB-C nativo |
+| Sensore | Modulo IMU a 6 assi LSM6DS3 | 1 | Alimentazione 3.3 V (VIN tramite LDO integrato nel modulo) |
+| Adattatore | Scheda portante per servomotori (SuperMini + LSM6DS3 + due connettori servo) | 1 | Montaggio SMD a semiforo, connettori per servomotori, jumper di alimentazione JP1; cablaggio alla [pagina 04, 4.4](./04-assembly.md) |
 | Cablaggio | Cavo dati USB-C, fili Dupont, prolunghe per servomotori | diversi | — |
-| Alimentazione | Alimentatore per servomotori 5 V / ≥5 A | 1 | Un unico alimentatore 5 V alimenta l'ESP32 e i servomotori tramite un cavo a 1→2 (massa comune); **verificato per tutte e quattro le direzioni di rialzata** |
+| Alimentazione | Alimentatore per servomotori 5 V / ≥5 A | 1 | Il 5 V alimenta sia il pad 5V della SuperMini sia la linea dei servomotori (massa comune); **verificato per tutte e quattro le direzioni di rialzata** |
+
+> L'MG90S ha ingranaggi metallici: uno stallo raramente li spoglia, ma uno stallo prolungato surriscalda il motore. Durante il debug non forzare
+> contro un fermo per più di 1 s e non lasciarlo in appoggio su un limite meccanico
+> (vedi [pagina 10](./10-troubleshooting.md)).
 
 ---
 

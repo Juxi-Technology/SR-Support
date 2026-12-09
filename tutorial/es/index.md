@@ -20,7 +20,7 @@ camino desde cero hasta una unidad verificada.
 | 01 | [Conceptos básicos](./01-basics.md) | Principio de funcionamiento, especificaciones, lista de materiales | leer primero |
 | 02 | [Preparación del entorno](./02-environment.md) | Crear/activar `.venv`, firmware precompilado + herramientas de flasheo (Flash Download Tool / esptool), herramientas del lado del PC y entorno MuJoCo, PlatformIO opcional, puerto serie | **hacer esto primero** |
 | 03 | [Flashear el firmware principal](./03-build-flash.md) | Binario precompilado (recomendado para clientes) o compilación desde fuentes con PlatformIO, comandos por puerto serie, comportamiento de arranque | opcional para unidades de fábrica |
-| 04 | [Montaje: imprimir, construir, cablear](./04-assembly.md) | Piezas impresas, indexado del brazo de servo, tabla de cableado, montaje de la IMU | opcional para unidades de fábrica |
+| 04 | [Montaje: imprimir, construir, cablear](./04-assembly.md) | Piezas impresas, dientes y centro del brazo de servo, tabla de cableado, montaje de la IMU | opcional para unidades de fábrica |
 | 05 | [Calibración de punto cero](./05-zero-tool.md) | Ajuste fino con teclas de flecha + puesta a cero con `z` (tras reindexar/remontar) | **obligatorio para montajes DIY**; opcional para unidades de fábrica |
 | 06 | [Depuración y calibración](./06-debug-and-calibrate.md) | Comprobación y calibración del robot completo: telemetría, IMU, servomotores, comprobación del centro, cuatro posturas tumbadas, condición de caída | |
 | 07 | [Uso y monitorización del auto-enderezamiento](./07-self-righting.md) | Cuatro direcciones de caída, movimiento esperado, monitorización y registros | |
@@ -45,19 +45,20 @@ Este tutorial sirve a dos públicos: elige la ruta que se ajuste al tuyo:
 ## Requisitos previos
 
 - Piezas mecánicas de SR-Support (placa inferior, soporte del servo de hombro, soporte del servo de codo, puntal superior; impresión y montaje en la [página 04](./04-assembly.md));
-- Placa ESP32-S3, IMU Juxi ICM42670P, placa adaptadora de servos de accionamiento directo pasivo;
-- 2 servomotores PTK7452MG (PWM de 180°);
+- ESP32-S3 SuperMini (4 MB de flash) + IMU LSM6DS3 + placa portadora de servos;
+- 2× MG90S (micro servomotores PWM de 180°);
 - Una fuente de alimentación para servos (5 V / ≥5 A) y un cable de datos USB-C;
-- Un ordenador con el entorno de la [página 02](./02-environment.md).
+- Un ordenador con PlatformIO y las herramientas del lado del PC instalados según la [página 02](./02-environment.md).
 
-## Estado verificado (2026-11-06)
+## Estado verificado (2026-12-07)
 
-Las cuatro direcciones de caída se han verificado en el robot real, cada una como una
-**incorporación directa** (sin necesidad de rodar), tardando entre 1 y 6 s aproximadamente; no
-se registró ninguna violación de la envolvente de los servos. El kit también incluye una
-herramienta de calibración de punto cero con teclas de flecha ([página 05](./05-zero-tool.md)),
-una página de estado WiFi con aprovisionamiento de red doméstica ([página 08](./08-wifi.md)) y la
-simulación MuJoCo con su gemelo en vivo inalámbrico ([página 09](./09-mujoco.md)).
+La prueba de caída e incorporación ha superado en el robot real las cuatro direcciones
+(SuperMini + LSM6DS3 + MG90S), todas como **incorporación directa** (sin volcar por
+encima). También se han verificado en el robot real la calibración de punto cero con teclas de
+flecha y su persistencia en NVS ante cortes de alimentación ([página 05](./05-zero-tool.md)), la
+página de estado WiFi y el aprovisionamiento de la red doméstica
+([página 08](./08-wifi.md)) y el gemelo en vivo de la simulación MuJoCo
+([página 09](./09-mujoco.md)).
 
 ## Seguridad
 

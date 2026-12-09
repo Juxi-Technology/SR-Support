@@ -55,7 +55,7 @@ python tools/hw_monitor.py COM27
 
 - 이벤트와 5초 간격 텔레메트리 요약을 `logs/hw_monitor.log`에 추가;
 - `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost` 등을 기록;
-- 서보 엔벨로프(숄더 `[-1.85,+1.82]`, 엘보 `±1.55`)를 검사하고 `!! VIOLATION`을 기록;
+- 관절 각도가 범위를 벗어나는지 자동 검사하고, 벗어나면 `!! VIOLATION`을 기록;
 - 실행기가 동작하는 동안 0.2초마다 트레이스를 출력:
 
 ```text

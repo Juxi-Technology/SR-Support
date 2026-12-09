@@ -7,8 +7,8 @@ description: Fichiers du modèle de référence (XML MuJoCo / STL), paramètres 
 
 ## 11.1 Fichiers du modèle de référence
 
-La simulation utilise MuJoCo MJCF (`.xml` + maillages `.stl`), partageant la conception du matériel
-lui-même :
+La simulation utilise MuJoCo MJCF (`.xml` + maillages `.stl`), issue de la même conception que le
+robot réel (conception v1 maison) :
 
 | Fichier | Description |
 |---|---|
@@ -19,7 +19,7 @@ lui-même :
 Aucun URDF n'est fourni ; pour une utilisation avec ROS, exportez-en un depuis la CAO/les maillages
 ci-dessus.
 
-## 11.2 Paramètres du firmware (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 Paramètres du firmware (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | Paramètre | Valeur | Signification |
 |---|---|---|
@@ -39,13 +39,14 @@ ci-dessus.
 | `EXEC_MIN_SWITCH_AGE` | 25 | Tick le plus précoce pour un changement |
 | `EXEC_MAX_SWITCHES` | 5 | Changements max par exécution |
 | `EXEC_NEUTRAL_MAX` | 120 | Ticks max de rétraction au neutre |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | Impulsion de zéro de l'épaule (valeur de centre visuel intégrée en 2026-11 ; refaites la mise à zéro selon [la page 05](./05-zero-tool.md)) |
-| `SERVO_CENTER_US` | 1456 | Impulsion de zéro du coude (idem) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | Limites de commande manuelle de l'épaule |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | Plage manuelle (l'exécuteur utilise ±1.55 en mécanique) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | Impulsion de zéro de l'épaule (valeur par défaut du firmware ; après calibration, la valeur NVS prime - voir la mise à zéro de [la page 05](./05-zero-tool.md)) |
+| `SERVO_CENTER_US` | 1500 | Impulsion de zéro du coude (idem) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π (course de 180° du MG90S) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | Limite de sortie PWM (50 Hz, LEDC 14 bits) |
+| `Q_HALF_RANGE` | 1.45 rad | Limite articulaire des sorties de la politique et des commandes manuelles `m` (identique pour épaule et coude) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | Sens des servomoteurs |
-| `IMU_YAW90` | 1 | IMU montée avec une rotation de 90° |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3 (WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
+| `IMU_YAW90` | 1 | Conversion de coordonnées pour l'IMU montée avec un décalage de 90° |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | Filtre d'attitude : gain de correction accélérométrique / bande de confiance |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | Point d'accès (`w` l'active/désactive ; actif au démarrage) |
 
@@ -58,21 +59,28 @@ ci-dessus.
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 État vérifié et inspection d'usine (2026-11-06)
+> Les angles articulaires des points de passage qui dépassent `±1.45 rad` sont envoyés directement
+> par l'exécuteur, puis écrêtés par la limite PWM 600–2400 µs ; les valeurs des séquences sont
+> synchronisées à l'identique avec `training/b_line/getup_reference_b39.py`.
 
-- **Inspection d'usine** : chaque unité finie reçoit - zéros des servomoteurs définis et intégrés
-  par unité ([page 05](./05-zero-tool.md)), calibration du zéro gyroscope + accéléromètre (NVS), et
-  un test de redressement dans les quatre directions avant expédition ;
-- Les quatre directions vérifiées sur le robot réel, chacune sous la forme d'un **redressement
-  direct** (sans culbute), environ 1–6 s ; aucune violation d'enveloppe de servomoteur ;
+## 11.4 État vérifié et inspection d'usine (2026-12-07)
+
+- **Inspection d'usine** : chaque unité finie reçoit avant expédition - zéros des servomoteurs
+  définis par unité selon [la page 05](./05-zero-tool.md) et écrits en NVS, calibration des zéros
+  gyroscope + accéléromètre de l'IMU (NVS), et test de redressement dans les quatre directions
+  réussi sur chaque unité ;
+- Le redressement réel a réussi dans les quatre directions (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
+  chaque fois sous la forme d'un **redressement direct** (sans culbute), en
+  environ 1–6 s ;
 - Recette finale de `roll_neg` : appui direct sur toute la course + pompes de coin de coude ×2,
-  nouvelle tentative whip-slam en repli (l'ancien schéma culbute + replanification est retiré) ;
-- La chaîne d'attitude a été corrigée avec la calibration du biais d'accéléromètre (voir
-  [page 06, 6.2](./06-debug-and-calibrate.md)) ; les poses couchées correspondent désormais au
-  robot réel ;
-- `roll_neg` ne se reproduit toujours pas dans le modèle de simulation à masse 1× (masse/friction
-  du bras différentes) ; c'est une lacune connue du modèle - le firmware matériel est validé sur
-  le matériel.
+  nouvelle tentative whip-slam en repli (l'ancien schéma « culbute par-dessus le sommet +
+  replanification de pose » est abandonné) ;
+- La machine à états a en outre été corrigée par la calibration du zéro d'accéléromètre de l'IMU
+  (voir [page 06, 6.2](./06-debug-and-calibrate.md)) ; les poses couchées correspondent désormais
+  au robot réel ;
+- `roll_neg` ne se reproduit pas dans le modèle de simulation à masse 1× (masse/friction du bras
+  différentes du robot réel) : différence de modèle connue ; le firmware matériel est validé sur
+  le robot réel.
 
 ## 11.5 Licence
 

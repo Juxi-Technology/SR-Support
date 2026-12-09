@@ -13,11 +13,11 @@ description: Formato della telemetria, controlli di IMU e servomotori, calibrazi
 Questa è la **verifica funzionale e la calibrazione dell'intero robot** dopo assemblaggio, flash
 e azzeramento; seguila in ordine prima di usare il robot.
 
-> **Alimentazione durante il debug**: l'USB trasporta solo i dati seriali. `c` richiede solo l'IMU
-> (i servomotori possono restare senza alimentazione); `t` / `z` / `e` richiedono la linea 5 V dei
-> servomotori attiva. Se non vuoi che l'ESP32 sia alimentato da due fonti, scollega il ramo 5 V
-> verso l'ESP32, alimentalo solo da USB e lascia che l'alimentatore 5 V alimenti solo i
-> servomotori - una configurazione normale, vedi [pagina 04, sezione 4.4](./04-assembly.md).
+> **Alimentazione durante il debug**: l'USB trasporta solo i dati seriali; `c` richiede solo l'IMU
+> (i servomotori possono restare senza alimentazione); `t` / `z` / `e` richiedono i 5 V dei
+> servomotori attivi (J1 collegato all'alimentazione dei servomotori). Per flash, monitor seriale
+> e calibrazione `c` basta collegare l'USB; dettagli alla
+> [pagina 04, sezione 4.4](./04-assembly.md).
 
 ## 6.1 Aprire la porta seriale e leggere la telemetria
 
@@ -35,7 +35,9 @@ il log di avvio; se non c'è log di avvio, premi RST una volta. Poi una riga di 
 250 ms:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up -0.01 +0.02 +1.00 | w  0.0  0.0  0.0 | q +0.00 +0.00 | qd  0.0  0.0 | run
 ```
@@ -108,8 +110,8 @@ orientata male.
 
 Procedura (l'alimentazione dei servomotori non è necessaria):
 
-1. esegui prima la verifica dell'orientamento meccanico alla [pagina 04, sezione 4.5](./04-assembly.md)
-   (albero della spalla verso −Y dell'IMU, albero del gomito verso +X dell'IMU);
+1. esegui prima l'autotest di orientamento della [pagina 04, sezione 4.5](./04-assembly.md)
+   (in piedi `up≈(0,0,1)`, quattro pose sdraiate coerenti con la tabella del 6.5);
 2. metti il robot in piedi su un tavolo **in piano**, senza mani addosso, con i cavi che non tirano;
 3. digita `c` e premi Invio nel monitor seriale o nel `cmd>` di `hw_watch`:
 
@@ -151,19 +153,20 @@ Verifica:
 
 | Controllo | Metodo | Atteso |
 |---|---|---|
-| Centri | `k` | `centers: shoulder 1681 us, elbow 1456 us` (valori del centro visivo memorizzati 2026-11; riazzera secondo la [pagina 05](./05-zero-tool.md)) |
+| Centri | `k` | `centers: shoulder 1500 us, elbow 1500 us` (predefiniti del firmware; dopo la calibrazione il valore salvato in NVS, vedi [pagina 05](./05-zero-tool.md)) |
 | Trim della spalla | `o` / `p` (±10 µs) | Braccio verticale a `q=0` |
 | Direzione | `m 0.5 0` / `m 0 0.5` | Spalla + → braccio grande verso −Y; gomito + → avambraccio verso +X |
 | Inversione di segno | `v` (spalla) / `b` (gomito) | Solo se una direzione è invertita |
 | Autotest | `t` | Piccolo movimento su entrambi i giunti, poi centratura |
 | Neutro | `m 0 0` o `r` | Braccio verticale |
 
-Limiti dei giunti:
+Limiti dei giunti (firmware):
 
-- comandi manuali della spalla `[-1.85, +1.82]` rad; gomito meccanico `±1.55` rad (raggiungibile
-  dall'esecutore);
-- i comandi manuali `m` limitano il gomito a `[-0.90, +0.70]` rad;
-- uscita PWM 500–2500 µs a 50 Hz.
+- spalla e gomito: comandi manuali `m` e uscita della policy limitati a `±1.45` rad
+  (`Q_HALF_RANGE`);
+- i waypoint interni dell'esecutore di rialzata possono raggiungere angoli maggiori, ma vengono
+  tagliati ai limiti dell'uscita PWM 600–2400 µs;
+- uscita PWM 600–2400 µs a 50 Hz (LEDC a 14 bit).
 
 Digita questi uno alla volta nella **casella di invio** del monitor/assistente seriale (Invio
 dopo ciascuno):
@@ -181,12 +184,12 @@ Direzione sbagliata: inverti con `v` / `b`, oppure rimonta la squadretta.
 
 ## 6.4 Controllo della centratura
 
-Memorizzata in fabbrica (spalla 1681 µs / gomito 1456 µs) - **saltabile per un'unità di serie**. In
-una build fai-da-te è già stata fatta con l'[azzeramento della pagina 05](./05-zero-tool.md) e i
-valori sono stati incorporati in `config.h` (riscrivi il firmware se sono cambiati); qui basta
-eseguire `k` per confermare che i centri corrispondano ai valori memorizzati. Torna alla pagina 05
-solo dopo aver re-indicizzato una squadretta, riassemblato, o se il braccio non si ferma più al
-centro visivo.
+Calibrata in fabbrica (predefiniti del firmware 1500 / 1500 µs; fa fede la lettura di `k`) -
+**saltabile per un'unità di serie**. In una build fai-da-te è già stata fatta con
+l'[azzeramento della pagina 05](./05-zero-tool.md), che salva i centri in NVS; qui basta eseguire
+`k` per confermare che i centri corrispondano ai valori stampati dalla pagina 05. Torna alla
+pagina 05 solo dopo aver cambiato la dentatura della squadretta, riassemblato il braccio, o se il
+braccio non si ferma più al centro visivo.
 
 ## 6.5 Quattro pose sdraiate e soglia di caduta
 
@@ -216,6 +219,9 @@ il log seriale deve mostrare `getup start pose=<matching pose>`.
 - [ ] `t` mostra direzioni corrette su entrambi i giunti;
 - [ ] `k` corrisponde ai centri memorizzati (o hai riazzerato secondo la pagina 05 e memorizzato);
 - [ ] tutte e quattro le pose sdraiate avviano `getup start`.
+
+> Scrivere l'immagine completa a `0x0` cancella la NVS, quindi rifai anche `c`
+> (vedi [pagina 03, 3.1](./03-build-flash.md)).
 
 ---
 

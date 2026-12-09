@@ -23,7 +23,7 @@ description: How to operate SR-Support in each fallen direction, expected motion
 | Pose | Mechanism | Real-robot time |
 |---|---|---|
 | `pitch_neg` (top → −X) | Elbow plants, shoulder stroke levers the body up | ~3 s |
-| `pitch_pos` (top → +X) | Same lift; if it tips over during retract, the pose re-plan runs `pitch_pos` again | ~5–6 s |
+| `pitch_pos` (top → +X) | Direct lift; if it tips over to the opposite side during retract, the pose re-plan continues with `pitch_pos` and rights it again | ~5–6 s |
 | `roll_pos` (top → −Y) | Direct shoulder lever using the long travel side | ~3 s |
 | `roll_neg` (top → +Y) | **Full-travel direct press → elbow-wedge pumps ×2 → whip-slam retry if needed**; no roll-over | ~2–6 s |
 
@@ -56,7 +56,7 @@ on [page 03, section 3.3](./03-build-flash.md).)
 
 - Appends events and 5-second telemetry summaries to `logs/hw_monitor.log`;
 - Records `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost`, etc.;
-- Checks the servo envelope (shoulder `[-1.85,+1.82]`, elbow `±1.55`) and writes `!! VIOLATION`;
+- Checks joint angles for out-of-envelope values and writes `!! VIOLATION`;
 - While the executor runs it prints a trace every 0.2 s:
 
 ```text
@@ -77,7 +77,8 @@ executor pose=roll_neg ph=3 tick=9 tgt=(2.00,-0.80) up=(0.58,-0.24,-0.77) q=(2.0
 ## 7.5 Record keeping
 
 For every test record the pose, whether it ended with `done`, the duration, the number of
-switches and any violations. `logs/hw_monitor.log` is the authoritative record.
+switches and any violations. The log file is the record - search `logs/hw_monitor.log` by
+timestamp.
 
 ---
 

@@ -17,7 +17,7 @@ La simulazione usa MuJoCo MJCF (`.xml` + mesh `.stl`), condividendo il design de
 
 Nessun URDF è incluso; per l'uso con ROS, esportane uno dal CAD/dalle mesh qui sopra.
 
-## 11.2 Parametri del firmware (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 Parametri del firmware (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | Parametro | Valore | Significato |
 |---|---|---|
@@ -37,13 +37,14 @@ Nessun URDF è incluso; per l'uso con ROS, esportane uno dal CAD/dalle mesh qui 
 | `EXEC_MIN_SWITCH_AGE` | 25 | Tick minimo per un cambio |
 | `EXEC_MAX_SWITCHES` | 5 | Cambi massimi per esecuzione |
 | `EXEC_NEUTRAL_MAX` | 120 | Tick massimi di ritrazione in neutro |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | Impulso di zero della spalla (valore del centro visivo memorizzato 2026-11; riazzera secondo la [pagina 05](./05-zero-tool.md)) |
-| `SERVO_CENTER_US` | 1456 | Impulso di zero del gomito (idem) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | Limiti dei comandi manuali della spalla |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | Campo manuale (l'esecutore usa ±1.55 meccanici) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | Impulso di zero della spalla (predefinito del firmware; dopo la calibrazione prevale il valore NVS, fai fede all'azzeramento della [pagina 05](./05-zero-tool.md)) |
+| `SERVO_CENTER_US` | 1500 | Impulso di zero del gomito (idem) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π (corsa 180° dell'MG90S) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | Limiti dell'uscita PWM (50 Hz, LEDC a 14 bit) |
+| `Q_HALF_RANGE` | 1.45 rad | Limite dei giunti per l'uscita della policy e i comandi manuali `m` (spalla/gomito uguali) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | Direzione dei servomotori |
-| `IMU_YAW90` | 1 | IMU montata ruotata di 90° |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3 (WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
+| `IMU_YAW90` | 1 | Conversione di coordinate per l'IMU montata ruotata di 90° |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | Filtro di assetto: guadagno di correzione dell'accelerometro / banda di fiducia |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | Hotspot (`w` lo attiva/disattiva; attivo all'avvio) |
 
@@ -56,13 +57,17 @@ Nessun URDF è incluso; per l'uso con ROS, esportane uno dal CAD/dalle mesh qui 
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 Stato verificato e ispezione di fabbrica (2026-11-06)
+> Gli angoli dei waypoint oltre `±1.45 rad` vengono inviati direttamente dall'esecutore e
+> infine tagliati dai limiti PWM 600–2400 µs; i valori delle sequenze sono identici a quelli di
+> `training/b_line/getup_reference_b39.py`.
+
+## 11.4 Stato verificato e ispezione di fabbrica (2026-12-07)
 
 - **Ispezione di fabbrica**: ogni unità finita riceve: zeri dei servomotori definiti e memorizzati
   per unità ([pagina 05](./05-zero-tool.md)), calibrazione di zero di giroscopio + accelerometro
   (NVS) e un test di rialzata nelle quattro direzioni prima della spedizione;
-- tutte e quattro le direzioni verificate sul robot reale, ciascuna come **rialzata diretta**
-  (senza ribaltamento), circa 1–6 s; nessuna violazione dell'inviluppo dei servomotori;
+- Tutte e quattro le direzioni sono superate sul robot reale (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
+  ciascuna come **rialzata diretta** (senza ribaltamento), in circa 1–6 s;
 - ricetta finale di `roll_neg`: pressione diretta a corsa completa + pompaggi a cuneo del gomito
   ×2, nuovo tentativo a colpo di frusta come fallback (lo schema precedente con ribaltamento +
   ri-pianificazione è ritirato);

@@ -14,7 +14,7 @@ description: 開工前準備：建立並啟用專案 .venv、獲取預編譯韌�
 
 - Windows / Linux / macOS 任一系統（教程給出各系統對應的命令）；
 - 一根 USB **資料線**（純充電線無法識別開發板）；
-- ESP32-S3-DevKitC-1（8 MB Flash）。
+- ESP32-S3 SuperMini（4 MB Flash，原生 USB-C）。
 
 ## 2.2 獲取程式碼與預編譯韌體
 
@@ -31,7 +31,7 @@ description: 開工前準備：建立並啟用專案 .venv、獲取預編譯韌�
 
   | 檔案 | 用途 |
   |---|---|
-  | `sr_support_b_ptk_factory.bin` | 主韌體（燒到 0x0；裝配找中也用它：上電到韌體零點，`e` 可選） |
+  | `sr_support_b_s3mini_lsm6ds3_factory.bin` | 主韌體（燒到 0x0；裝配找中也用它：上電到韌體零點，`e` 可選） |
   | `SHA256SUMS` | 校驗和 |
 
 ## 2.3 建立並啟用虛擬環境（.venv）
@@ -123,7 +123,7 @@ source .venv/bin/activate
 1. 開啟樂鑫官方 "Other Tools" 下載頁（選 Flash Download Tools）：
    <https://www.espressif.com/zh-hans/support/download/other-tools>
 2. 解壓執行；ChipType 選 **ESP32-S3**，在 `0x0` 處載入
-   `firmware/releases/sr_support_b_ptk_factory.bin`，選串列埠，點選 **START**。
+   `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin`，選串列埠，點選 **START**。
 
 > Flash Download Tool 只有 Windows 版；Linux/macOS 用下面的 esptool。
 
@@ -142,7 +142,7 @@ pip install esptool -i https://pypi.tuna.tsinghua.edu.cn/simple
 燒錄（`COM27` 換成實際串列埠；Linux 如 `/dev/ttyACM0`，macOS 如 `/dev/tty.usbmodem*`）：
 
 ```bash
-python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
 ```
 
 連線失敗時進入下載模式：按住 **BOOT**，點按一下 **RST**，鬆開 **BOOT**。
@@ -165,9 +165,8 @@ Windows 也可以執行 `tools/install_platformio.ps1`（同樣安裝進這個 `
 pio --version
 ```
 
-> 舊版教程把 PlatformIO 裝在單獨的 `.venv-pio`；現在統一裝進 `.venv`。如果升級後 `pio`
-> 提示找不到，就在已啟用的 `.venv` 裡執行 `pip install platformio`（或重新執行
-> `tools/install_platformio.ps1`）即可，舊的 `.venv-pio` 可以刪除。
+> PlatformIO 統一裝在專案的 `.venv` 裡。如果 `pio` 提示找不到，就在已啟用的 `.venv` 裡
+> 執行 `pip install platformio`（或重新執行 `tools/install_platformio.ps1`）即可。
 
 ## 2.6 電腦端工具與 MuJoCo 環境（Twin/零點/日誌）
 
@@ -212,7 +211,7 @@ python tools/env_check.py
 ## 2.8 環境驗證清單
 
 - [ ] 終端位於**倉庫根目錄**且提示符是 `(.venv)`（`pwd` / `Get-Location` 確認）；
-- [ ] `firmware/releases/sr_support_b_ptk_factory.bin` 存在且校驗通過
+- [ ] `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` 存在且校驗通過
       （`sha256sum -c firmware/releases/SHA256SUMS`）；
 - [ ] `python -m esptool version` 正常，或 Flash Download Tool 能開啟；
 - [ ] 電腦能看到開發板串列埠；

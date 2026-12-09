@@ -28,24 +28,28 @@ SR-Support is a 2-DOF (shoulder + elbow) active self-righting device:
 |---|---|
 | Base | ~88 × 82 mm, 68 mm tall (bottom plate + shoulder servo mount, 3D printed) |
 | Arm | Shoulder axis 56 mm above the base, elbow 40.1 mm above the shoulder; forearm strut ~17 cm (12 mm tube) |
-| Mass | ~133 g (model mass table: foot 92.1 / arm1 20.7 / arm2 20.1 g, including both servos) |
-| Shoulder | PTK7452MG; manual limits `[-1.85, +1.82]` rad (sim joint range `[-1.07, +2.07]`) |
-| Elbow | PTK7452MG; manual limits `[-0.90, +0.70]` rad (mechanical ~±1.55 rad) |
-| Controller | ESP32-S3-DevKitC-1 (Arduino framework / PlatformIO) |
-| Attitude | Juxi ICM42670P 6-axis IMU (I²C address 0x23, 100 kHz) |
-| Servo drive | ESP32 LEDC, 50 Hz, 14 bit, 500–2500 µs pulse width |
+| Mass | ~136 g (estimate from the v1 model with 2× MG90S; weigh the real unit) |
+| Shoulder | MG90S; manual and policy limits ±1.45 rad (sim joint range `[-1.07, +2.07]`) |
+| Elbow | MG90S; manual and policy limits ±1.45 rad |
+| Controller | ESP32-S3 SuperMini (4 MB Flash, native USB-C; Arduino framework / PlatformIO) |
+| Attitude | LSM6DS3 6-axis IMU (I²C address 0x6A, 100 kHz, WHO_AM_I 0x69) |
+| Servo drive | ESP32 LEDC, 50 Hz, 14 bit, 600–2400 µs pulse width |
 
 ## 1.3 BOM
 
 | Category | Part | Qty | Notes |
 |---|---|---|---|
-| Structure | 3D printed: bottom plate, shoulder servo mount, elbow servo mount, top strut | 1 each | PETG or PLA, 15% infill; servo horns are the ones bundled with the servos |
-| Actuation | PTK7452MG 180° PWM servo | 2 | Metal gear, 25T, ~12.2 g, ~3.4 kg·cm at 6 V |
-| Controller | ESP32-S3-DevKitC-1 | 1 | USB-C |
-| Sensor | Juxi ICM42670P IMU module | 1 | 3.3 V supply |
-| Adapter | Passive servo adapter board | 1 | GPIO → 3-pin headers, shared V+/GND, no PCA9685 |
+| Structure | 3D printed: bottom plate, shoulder servo mount, elbow servo mount, top strut | 1 each | PETG or PLA, 15% infill; leave 0.3–0.5 mm clearance in the servo bays for the MG90S outline; servo horns are the ones bundled with the servos |
+| Actuation | MG90S 180° PWM micro servo | 2 | Metal gears, ~13 g; ~1.8 kg·cm at 4.8 V / 2.2 kg·cm at 6 V |
+| Controller | ESP32-S3 SuperMini | 1 | 4 MB Flash, castellated edge pads, native USB-C |
+| Sensor | LSM6DS3 6-axis IMU module | 1 | 3.3 V supply (VIN through the module's onboard LDO) |
+| Adapter | Servo carrier board (SuperMini + LSM6DS3 + two servo connectors) | 1 | Castellated SMD pads, servo headers, power jumper JP1; wiring on [page 04, section 4.4](./04-assembly.md) |
 | Wiring | USB-C data cable, Dupont wires, servo extensions | several | — |
-| Power | Servo supply 5 V / ≥5 A | 1 | One 5 V supply feeds the ESP32 and the servos through a 1-to-2 cable (common ground); **verified for all four get-up directions** |
+| Power | Servo supply 5 V / ≥5 A | 1 | One 5 V supply feeds both the SuperMini 5V pad and the servo rail (common ground); **verified for all four get-up directions** |
+
+> The MG90S has metal gears - a stall rarely strips them, but a held stall overheats the motor and draws high current. While debugging, never hold a stall for
+> more than 1 s and do not park the arm against a mechanical stop (see
+> [page 10](./10-troubleshooting.md)).
 
 ---
 

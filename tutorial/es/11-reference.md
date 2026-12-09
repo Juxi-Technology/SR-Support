@@ -17,7 +17,7 @@ La simulación usa MuJoCo MJCF (`.xml` + mallas `.stl`), compartiendo el diseño
 
 No se incluye ningún URDF; para usar ROS, exporta uno desde el CAD/las mallas de arriba.
 
-## 11.2 Parámetros del firmware (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 Parámetros del firmware (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | Parámetro | Valor | Significado |
 |---|---|---|
@@ -37,12 +37,13 @@ No se incluye ningún URDF; para usar ROS, exporta uno desde el CAD/las mallas d
 | `EXEC_MIN_SWITCH_AGE` | 25 | Tick más temprano para un cambio |
 | `EXEC_MAX_SWITCHES` | 5 | Cambios máximos por ejecución |
 | `EXEC_NEUTRAL_MAX` | 120 | Ticks máximos de retracción al neutro |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | Pulso cero del hombro (valor de centro visual grabado en 2026-11; vuelve a poner a cero según la [página 05](./05-zero-tool.md)) |
-| `SERVO_CENTER_US` | 1456 | Pulso cero del codo (ídem) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | Límites de los comandos manuales del hombro |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | Rango manual (el ejecutor usa ±1.55 mecánicamente) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | Pulso cero del hombro (valor por defecto del firmware; tras la calibración prevalece el valor de NVS y manda la puesta a cero de la [página 05](./05-zero-tool.md)) |
+| `SERVO_CENTER_US` | 1500 | Pulso cero del codo (ídem) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π (recorrido de 180° del MG90S) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | Límite de salida PWM (50 Hz, LEDC de 14 bits) |
+| `Q_HALF_RANGE` | 1.45 rad | Límite articular de la salida de la política y de los comandos manuales `m` (igual en hombro y codo) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | Dirección de los servos |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3 (WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
 | `IMU_YAW90` | 1 | IMU montada con 90° de rotación |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | Filtro de actitud: ganancia de corrección del acelerómetro / banda de confianza |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | Punto de acceso (`w` lo alterna; activo al arrancar) |
@@ -56,22 +57,28 @@ No se incluye ningún URDF; para usar ROS, exporta uno desde el CAD/las mallas d
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 Estado verificado e inspección de fábrica (2026-11-06)
+> Los ángulos articulares de los puntos de paso que superan `±1.45 rad` los envía el ejecutor
+> directamente, y el recorte final lo aplica el límite PWM de 600–2400 µs; los valores de las
+> secuencias están sincronizados valor a valor con `training/b_line/getup_reference_b39.py`.
 
-- **Inspección de fábrica**: cada unidad acabada recibe: ceros de servo definidos y grabados por
-  unidad ([página 05](./05-zero-tool.md)), calibración de cero de giroscopio + acelerómetro
-  (NVS), y una prueba de incorporación en las cuatro direcciones antes de enviarse;
-- Las cuatro direcciones verificadas en el robot real, cada una como **incorporación directa**
-  (sin volcar por encima), unos 1–6 s; sin violaciones de la envolvente de los servos;
+## 11.4 Estado verificado e inspección de fábrica (2026-12-07)
+
+- **Inspección de fábrica**: cada unidad acabada completa antes de enviarse: ceros de servo
+  definidos y grabados por unidad según la [página 05](./05-zero-tool.md) en NVS, calibración de
+  cero de giroscopio y acelerómetro de la IMU (NVS), y prueba de incorporación en las cuatro
+  direcciones;
+- Las cuatro direcciones de incorporación pasan en el robot real (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
+  todas como **incorporación directa** (sin volcar por encima),
+  en unos 1–6 s;
 - Receta final de `roll_neg`: presión directa a recorrido completo + bombeos de cuña de codo ×2,
-  reintento de latigazo como respaldo (el esquema anterior de volcar por encima + replanificar
+  con reintento de latigazo como respaldo (el esquema anterior de volcar por encima + replanificar
   queda retirado);
-- La cadena de actitud se corrigió con la calibración de sesgo del acelerómetro (véase la
-  [página 06, 6.2](./06-debug-and-calibrate.md)); las posturas tumbadas ahora coinciden con el
+- La máquina de estados se corrigió además con la calibración de cero del acelerómetro de la IMU
+  (véase la [página 06, 6.2](./06-debug-and-calibrate.md)); las posturas tumbadas coinciden con el
   robot real;
-- `roll_neg` sigue sin reproducirse en el modelo de simulación de masa 1× (la masa y la fricción
-  del brazo difieren); es una laguna conocida del modelo: el firmware del hardware se valida
-  sobre el hardware.
+- `roll_neg` no se reproduce en el modelo de simulación con masa 1× (la masa y la fricción del
+  brazo difieren del robot real); es una diferencia conocida del modelo: el firmware del hardware
+  se valida sobre el hardware.
 
 ## 11.5 Licencias
 

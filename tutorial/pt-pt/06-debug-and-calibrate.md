@@ -12,11 +12,10 @@ description: Formato da telemetria, verificações da IMU e dos servos, calibra�
 Esta é a **verificação funcional e calibração do robô completo** após a montagem, a gravação e o
 ponto zero; percorra-a por ordem antes de utilizar o robô.
 
-> **Alimentação durante a depuração**: o USB transporta apenas dados de série. O `c` só precisa
-> da IMU (os servos podem ficar sem alimentação); o `t` / `z` / `e` precisam do barramento de
-> 5 V dos servos ligado. Se não quiser o ESP32 alimentado por duas fontes, desligue o ramo de
-> 5 V para o ESP32, alimente-o apenas por USB e deixe a fonte de 5 V alimentar só os servos —
-> uma configuração normal, ver [página 04, secção 4.4](./04-assembly.md).
+> **Alimentação durante a depuração**: o USB transporta apenas os dados de série; o `c` só
+> precisa da IMU (os servos podem ficar sem alimentação), enquanto o `t` / `z` / `e` precisam
+> dos 5 V dos servos ligados (J1 ligado à fonte dos servos). Para gravar, monitorizar a série e
+> calibrar com `c` basta ligar o USB; ver [página 04, secção 4.4](./04-assembly.md).
 
 ## 6.1 Abrir a porta série e ler a telemetria
 
@@ -34,7 +33,9 @@ arranque; se não houver registo de arranque, prima RST uma vez. Depois, uma lin
 cada 250 ms:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up -0.01 +0.02 +1.00 | w  0.0  0.0  0.0 | q +0.00 +0.00 | qd  0.0  0.0 | run
 ```
@@ -109,9 +110,9 @@ O `c` faz duas coisas:
 
 Procedimento (a alimentação dos servos não é necessária):
 
-1. Faça primeiro a verificação da orientação mecânica da
-   [página 04, secção 4.5](./04-assembly.md) (eixo do ombro para o −Y da IMU, eixo do cotovelo
-   para o +X da IMU);
+1. Faça primeiro a autoverificação de direção da
+   [página 04, secção 4.5](./04-assembly.md) (na vertical `up≈(0,0,1)`; as quatro posturas
+   deitadas coincidem com a tabela em 6.5);
 2. Coloque o robô na vertical sobre uma mesa NIVELADA, sem mãos, sem cabos a puxar;
 3. Escreva `c` e prima Enter no monitor série ou no `cmd>` do `hw_watch`:
 
@@ -153,19 +154,20 @@ Verificação:
 
 | Verificação | Método | Esperado |
 |---|---|---|
-| Centros | `k` | `centers: shoulder 1681 us, elbow 1456 us` (valores do centro visual gravados em 2026-11; refaça o ponto zero conforme a [página 05](./05-zero-tool.md)) |
+| Centros | `k` | `centers: shoulder 1500 us, elbow 1500 us` (predefinição do firmware; após a calibração vale o valor guardado na NVS, ver [página 05](./05-zero-tool.md)) |
 | Ajuste fino do ombro | `o` / `p` (±10 µs) | Braço vertical em `q=0` |
 | Direção | `m 0.5 0` / `m 0 0.5` | Ombro + → braço grande para −Y; cotovelo + → antebraço para +X |
 | Inversão de sinal | `v` (ombro) / `b` (cotovelo) | Apenas se uma direção estiver invertida |
 | Autoteste | `t` | Pequeno movimento nas duas juntas, depois centrar |
 | Neutro | `m 0 0` ou `r` | Braço vertical |
 
-Limites das juntas:
+Limites das juntas (firmware):
 
-- Comandos manuais do ombro `[-1.85, +1.82]` rad; cotovelo mecânico `±1.55` rad (alcançável
-  pelo executor);
-- Os comandos manuais `m` limitam o cotovelo a `[-0.90, +0.70]` rad;
-- Saída PWM de 500–2500 µs a 50 Hz.
+- Ombro e cotovelo: os comandos manuais `m` e a saída da política estão limitados a `±1.45` rad
+  (`Q_HALF_RANGE`);
+- Os waypoints internos do executor de levantamento podem alcançar ângulos maiores, mas acabam
+  por ser cortados pelo limite da saída PWM de 600–2400 µs;
+- Saída PWM de 600–2400 µs a 50 Hz (LEDC de 14 bits).
 
 Escreva estes comandos um a um na **caixa de envio** do monitor/assistente série (Enter após
 cada um):
@@ -183,12 +185,12 @@ Direção errada: inverta com `v` / `b`, ou remonte o horn.
 
 ## 6.4 Verificação do centro
 
-Gravado na fábrica (ombro 1681 µs / cotovelo 1456 µs) — **pode saltar-se numa unidade pronta**.
-Numa montagem DIY isto já foi feito com a
-[calibração do ponto zero da página 05](./05-zero-tool.md) e os valores gravados no `config.h`
-(volte a gravar se mudaram); aqui basta executar `k` para confirmar que os centros correspondem
-aos valores gravados. Volte à página 05 apenas após reindexar um horn, remontar, ou se o braço
-já não assentar no centro visual.
+Calibrado na fábrica (predefinição do firmware 1500 / 1500 µs; o valor real é o que o `k`
+mostrar) — **pode saltar-se numa unidade pronta**. Numa montagem DIY isto já foi feito com a
+[calibração do ponto zero da página 05](./05-zero-tool.md), que guarda automaticamente os
+centros na NVS; aqui basta executar `k` para confirmar que os centros coincidem com os valores
+impressos pela página 05. Volte à página 05 apenas após reindexar um horn, remontar o braço, ou
+se o braço já não assentar no centro visual depois de retrair.
 
 ## 6.5 As quatro posturas deitadas e a condição de queda
 
@@ -219,6 +221,9 @@ o registo série deve mostrar `getup start pose=<matching pose>`.
 - [ ] `k` corresponde aos centros gravados (ou refez o ponto zero conforme a página 05 e
       gravou-o);
 - [ ] as quatro posturas deitadas desencadeiam `getup start`.
+
+> Gravar a imagem completa em `0x0` apaga a NVS, pelo que também deve refazer `c`
+> (ver [página 03, 3.1](./03-build-flash.md)).
 
 ---
 

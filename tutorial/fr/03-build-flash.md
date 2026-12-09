@@ -12,7 +12,7 @@ description: Flasher le firmware SR-Support de la ligne B à partir du bin préc
 
 ## 3.1 Flasher l'image précompilée (recommandé pour les clients)
 
-1. Assurez-vous de disposer de `firmware/releases/sr_support_b_ptk_factory.bin` (sommes de
+1. Assurez-vous de disposer de `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` (sommes de
    contrôle dans `SHA256SUMS` à côté) ;
 2. Passez en mode téléchargement : maintenez **BOOT**, appuyez sur **RST**, relâchez **BOOT** ;
 3. Flashez-le (configuration de l'outil sur [page 02, section 2.4](./02-environment.md) ; exécutez
@@ -21,10 +21,17 @@ description: Flasher le firmware SR-Support de la ligne B à partir du bin préc
    - Ligne de commande Windows / Linux / macOS :
 
      ```bash
-     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
      ```
 
 4. Appuyez sur RST une fois terminé et lisez le journal comme en 3.3.
+
+> **Flasher l'image complète efface la calibration** : l'image d'usine à `0x0` est une image
+> continue depuis 0x0 ; la partition NVS (0x9000, centres des servos + zéro de l'IMU) est donc
+> écrasée par des données vierges. Après une mise à jour, refaites le zéro
+> ([page 05](./05-zero-tool.md)) et la calibration `c`
+> ([page 06](./06-debug-and-calibrate.md)). Un `pio run -t upload` (3.2) n'écrit que la
+> partition applicative et conserve la NVS.
 
 > Pour le flashage/débogage série, vous pouvez alimenter l'ESP32 par USB et réserver l'alimentation
 > 5 V aux servomoteurs (les deux options d'alimentation sont sur [page 04, section 4.4](./04-assembly.md)).
@@ -34,22 +41,22 @@ description: Flasher le firmware SR-Support de la ligne B à partir du bin préc
 > Flash Download Tool est réservé à Windows ; ailleurs, utilisez la ligne de commande esptool.
 
 > Le centrage lors de l'assemblage ne nécessite pas de seconde image : après avoir flashé celle-ci,
-> mettez sous tension - les deux servomoteurs vont au zéro du firmware (1681 / 1456 µs) - puis
+> mettez sous tension - les deux servomoteurs vont au zéro du firmware (1500 / 1500 µs) - puis
 > mettez hors tension et installez les palonniers
 > ([page 04, section 4.2](./04-assembly.md)). Vous pouvez éventuellement envoyer `e` pour les
-> placer d'abord au centre électrique de 1520 µs (équivalent).
+> placer d'abord à la position de référence fixe de 1520 µs (équivalent).
 
 ## 3.2 Compiler et flasher depuis les sources (développeurs)
 
 Environnement : [page 02, section 2.5](./02-environment.md). Projet :
-`firmware/sr_support_b_ptk/` (environnement `ptk7452`).
+`firmware/sr_support_b_s3mini_lsm6ds3/`.
 
 ```bash
 # Build
-pio run -d firmware/sr_support_b_ptk
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3
 
 # Flash (replace COM27 with your port)
-pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload --upload-port COM27
 ```
 
 > Exécutez ces commandes dans le dossier `SR-Support` avec `.venv` activé (page 02, section 2.3) ;
@@ -57,8 +64,8 @@ pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
 > port. Fermez tout ce qui occupe le port série (moniteur série, `tools/hw_monitor.py`) avant de
 > flasher, sinon vous obtiendrez `could not open port` / `Access is denied`.
 
-Une compilation réussie utilise environ 56 % de RAM et 30 % de Flash (WiFi + serveur web inclus ;
-les compilations antérieures sans WiFi étaient d'environ 7 % / 12 %).
+Une compilation réussie utilise environ 56 % de RAM et 32 % de Flash (4 Mo de flash, partition
+`huge_app`).
 
 ## 3.3 Moniteur série
 
@@ -93,7 +100,9 @@ verrez d'abord le journal de démarrage ; sinon, appuyez une fois sur RST. Aprè
 vous devriez voir :
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up ... | w ... | q ... | qd ... | run
 ```
@@ -119,8 +128,9 @@ par ex. `m 0.5 0`.
 | `l` | Journal rapide de 3 s à 50 Hz |
 | `k` | Afficher les largeurs d'impulsion de centre des deux servomoteurs |
 | `o` / `p` | Ajustement fin du centre d'épaule ±10 µs |
-| `z` | Zéro façon codeur : la pose actuelle devient q=0 pour les deux articulations ; affiche les nouvelles impulsions (RAM seulement ; voir [page 05](./05-zero-tool.md)) |
-| `e` | Centre électrique (facultatif) : les deux servomoteurs à 1520 µs pour monter les palonniers au centre électrique ; la méthode habituelle est de mettre sous tension jusqu'au zéro du firmware et de monter là (voir [page 04, 4.2](./04-assembly.md)) |
+| `z` | Zéro façon codeur : la pose actuelle devient q=0 pour les deux articulations ; affiche les nouvelles impulsions et les enregistre en NVS (conservé au redémarrage ; voir [page 05](./05-zero-tool.md)) |
+| `q` | Effacer les centres enregistrés et revenir aux valeurs par défaut du firmware |
+| `e` | Position de référence fixe (facultatif) : les deux servomoteurs à 1520 µs pour monter les palonniers à une impulsion fixe ; la méthode habituelle est de mettre sous tension jusqu'au zéro du firmware et de monter là (voir [page 04, 4.2](./04-assembly.md)) |
 | `d` | Basculer le flux jumeau à 50 Hz (jumeau MuJoCo ; même interrupteur sur la page d'état) |
 | `w` | Basculer le WiFi (point d'accès + page d'état/provisionnement, voir [page 08](./08-wifi.md)) |
 | `v` / `b` | Inverser le signe de l'épaule / du coude |

@@ -30,24 +30,28 @@ SR-Support ist ein aktives Selbstaufrichtungsgerät mit 2 DOF (Schulter + Ellenb
 |---|---|
 | Basis | ~88 × 82 mm, 68 mm hoch (Grundplatte + Schulter-Servohalterung, 3D-gedruckt) |
 | Arm | Schulterachse 56 mm über der Basis, Ellenbogen 40,1 mm über der Schulter; Unterarmstrebe ~17 cm (12-mm-Rohr) |
-| Masse | ~133 g (Massentabelle des Modells: Fuß 92,1 / Arm1 20,7 / Arm2 20,1 g, inklusive beider Servos) |
-| Schulter | PTK7452MG; manuelle Grenzen `[-1.85, +1.82]` rad (Gelenkbereich der Simulation `[-1.07, +2.07]`) |
-| Ellenbogen | PTK7452MG; manuelle Grenzen `[-0.90, +0.70]` rad (mechanisch ~±1,55 rad) |
-| Controller | ESP32-S3-DevKitC-1 (Arduino-Framework / PlatformIO) |
-| Lageerfassung | Juxi ICM42670P 6-Achsen-IMU (I²C-Adresse 0x23, 100 kHz) |
-| Servoansteuerung | ESP32 LEDC, 50 Hz, 14 Bit, 500–2500 µs Pulsweite |
+| Masse | ~136 g (Schätzung anhand des v1-Modells mit 2× MG90S; maßgeblich ist die tatsächliche Wägung) |
+| Schulter | MG90S; Grenzen für manuelle Befehle und die Policy-Ausgabe ±1,45 rad (Gelenkbereich der Simulation `[-1.07, +2.07]`) |
+| Ellenbogen | MG90S; Grenzen für manuelle Befehle und die Policy-Ausgabe ±1,45 rad |
+| Controller | ESP32-S3 SuperMini (4 MB Flash, natives USB-C; Arduino-Framework / PlatformIO) |
+| Lageerfassung | LSM6DS3 6-Achsen-IMU (I²C-Adresse 0x6A, 100 kHz, WHO_AM_I 0x69) |
+| Servoansteuerung | ESP32 LEDC, 50 Hz, 14 Bit, Pulsweite 600–2400 µs |
 
 ## 1.3 Stückliste
 
 | Kategorie | Teil | Menge | Hinweise |
 |---|---|---|---|
-| Struktur | 3D-gedruckt: Grundplatte, Schulter-Servohalterung, Ellenbogen-Servohalterung, obere Strebe | je 1 | PETG oder PLA, 15 % Infill; die Servohörner sind die mit den Servos mitgelieferten |
-| Aktorik | PTK7452MG 180° PWM-Servo | 2 | Metallgetriebe, 25T, ~12,2 g, ~3,4 kg·cm bei 6 V |
-| Controller | ESP32-S3-DevKitC-1 | 1 | USB-C |
-| Sensor | Juxi ICM42670P IMU-Modul | 1 | 3,3-V-Versorgung |
-| Adapter | Passive Servo-Adapterplatine | 1 | GPIO → 3-polige Stiftleisten, gemeinsames V+/GND, kein PCA9685 |
+| Struktur | 3D-gedruckt: Grundplatte, Schulter-Servohalterung, Ellenbogen-Servohalterung, obere Strebe | je 1 | PETG oder PLA, 15 % Infill; die Servoaufnahmen mit 0,3–0,5 mm Spiel auf die MG90S-Kontur; die Servohörner sind die mit den Servos mitgelieferten |
+| Aktorik | MG90S 180°-PWM-Mikroservo | 2 | Metallgetriebe, ~13 g; ~1,8 kg·cm bei 4,8 V / 2,2 kg·cm bei 6 V |
+| Controller | ESP32-S3 SuperMini | 1 | 4 MB Flash, Castellated-Randpads (halbierte Randlötpads), natives USB-C |
+| Sensor | LSM6DS3 6-Achsen-IMU-Modul | 1 | 3,3-V-Versorgung (VIN über den LDO auf dem Modulboard) |
+| Adapter | Servo-Carrier-Platine (SuperMini + LSM6DS3 + zwei Servoanschlüsse) | 1 | Castellated-Montage, Servobuchsen, Strom-Jumper JP1; Verdrahtung siehe [Seite 04, 4.4](./04-assembly.md) |
 | Verkabelung | USB-C-Datenkabel, Dupont-Kabel, Servoverlängerungen | mehrere | — |
-| Stromversorgung | Servo-Netzteil 5 V / ≥5 A | 1 | Ein 5-V-Netzteil versorgt ESP32 und Servos über ein 1-auf-2-Kabel (gemeinsame Masse); **verifiziert für alle vier Aufrichtrichtungen** |
+| Stromversorgung | Servo-Netzteil 5 V / ≥5 A | 1 | 5 V versorgt zugleich das 5V-Pad des SuperMini und die Servoschiene (gemeinsame Masse); **für alle vier Aufrichtrichtungen am realen Gerät verifiziert** |
+
+> Der MG90S hat ein Metallgetriebe und verliert bei Blockade nur selten Zähne, aber ein anhaltender Stall überhitzt den Motor. Lassen Sie ihn beim
+> Debuggen nie länger als 1 s gegen einen Anschlag laufen und halten Sie ihn nicht auf einem
+> mechanischen Endanschlag (siehe [Seite 10](./10-troubleshooting.md)).
 
 ---
 

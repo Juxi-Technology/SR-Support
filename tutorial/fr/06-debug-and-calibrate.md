@@ -12,12 +12,11 @@ description: Format de télémétrie, contrôles IMU et servomoteurs, calibratio
 Il s'agit du **contrôle fonctionnel et de la calibration de l'ensemble du robot** après
 l'assemblage, le flashage et la mise à zéro ; parcourez-la dans l'ordre avant d'utiliser le robot.
 
-> **Alimentation pendant le débogage** : l'USB ne transporte que les données série. `c` n'a besoin
-> que de l'IMU (les servomoteurs peuvent rester hors tension) ; `t` / `z` / `e` nécessitent le rail
-> 5 V des servomoteurs sous tension. Si vous ne voulez pas que l'ESP32 soit alimenté par deux
-> sources, débranchez la branche 5 V vers l'ESP32, alimentez-le uniquement par USB et laissez
-> l'alimentation 5 V alimenter seulement les servomoteurs - une configuration normale, voir
-> [page 04, section 4.4](./04-assembly.md).
+> **Alimentation pendant le débogage** : l'USB ne transporte que les données série ; la
+> calibration `c` n'a besoin que de l'IMU (les servomoteurs peuvent rester hors tension) ;
+> `t` / `z` / `e` exigent que les servomoteurs soient alimentés en 5 V (J1 relié à l'alimentation
+> des servomoteurs). Le flashage, la surveillance série et la calibration `c` peuvent se faire
+> avec l'USB seul, voir [page 04, section 4.4](./04-assembly.md).
 
 ## 6.1 Ouvrir le port série et lire la télémétrie
 
@@ -35,7 +34,9 @@ verrez d'abord le journal de démarrage ; s'il n'y a pas de journal de démarrag
 sur RST. Ensuite, une ligne de télémétrie toutes les 250 ms :
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up -0.01 +0.02 +1.00 | w  0.0  0.0  0.0 | q +0.00 +0.00 | qd  0.0  0.0 | run
 ```
@@ -111,9 +112,9 @@ orientée.
 
 Procédure (l'alimentation des servomoteurs n'est pas nécessaire) :
 
-1. Effectuez d'abord le contrôle d'orientation mécanique de
-   [page 04, section 4.5](./04-assembly.md) (arbre d'épaule vers −Y de l'IMU, arbre de coude vers
-   +X de l'IMU) ;
+1. Effectuez d'abord l'auto-test d'orientation de
+   [page 04, section 4.5](./04-assembly.md) (debout `up≈(0,0,1)`, les quatre poses couchées
+   conformes au tableau du 6.5) ;
 2. Placez le robot debout sur une table DE NIVEAU, sans y toucher, câbles sans tension ;
 3. Tapez `c` et appuyez sur Entrée dans le moniteur série ou dans le `cmd>` de `hw_watch` :
 
@@ -155,19 +156,20 @@ Vérification :
 
 | Contrôle | Méthode | Attendu |
 |---|---|---|
-| Centres | `k` | `centers: shoulder 1681 us, elbow 1456 us` (valeurs de centre visuel intégrées en 2026-11 ; refaites la mise à zéro selon [la page 05](./05-zero-tool.md)) |
+| Centres | `k` | `centers: shoulder 1500 us, elbow 1500 us` (valeur par défaut du firmware ; après calibration, la valeur enregistrée en NVS - voir [la page 05](./05-zero-tool.md)) |
 | Ajustement d'épaule | `o` / `p` (±10 µs) | Bras vertical à `q=0` |
 | Direction | `m 0.5 0` / `m 0 0.5` | Épaule + → grand bras vers −Y ; coude + → avant-bras vers +X |
 | Inversion de signe | `v` (épaule) / `b` (coude) | Uniquement si une direction est inversée |
 | Auto-test | `t` | Petit mouvement sur les deux articulations, puis centrage |
 | Neutre | `m 0 0` ou `r` | Bras vertical |
 
-Limites articulaires :
+Limites articulaires (firmware) :
 
-- Commandes manuelles d'épaule `[-1.85, +1.82]` rad ; coude mécanique `±1.55` rad (atteignable par
-  l'exécuteur) ;
-- Les commandes manuelles `m` limitent le coude à `[-0.90, +0.70]` rad ;
-- Sortie PWM 500–2500 µs à 50 Hz.
+- Épaule et coude : commandes manuelles `m` et sorties de la politique limitées à `±1.45` rad
+  (`Q_HALF_RANGE`) ;
+- Les points de passage internes de l'exécuteur de redressement peuvent atteindre des angles plus
+  grands, finalement écrêtés par la limite PWM de sortie 600–2400 µs ;
+- Plage de sortie PWM 600–2400 µs, 50 Hz (LEDC 14 bits).
 
 Tapez-les une par une dans la **zone d'envoi** du moniteur/assistant série (Entrée après chacune) :
 
@@ -184,12 +186,13 @@ Mauvaise direction : inversez avec `v` / `b`, ou remontez le palonnier.
 
 ## 6.4 Contrôle du centre
 
-Intégré en usine (épaule 1681 µs / coude 1456 µs) - **peut être ignoré pour une unité de série**.
-Dans un montage DIY, cela a déjà été fait avec la
-[calibration du point zéro de la page 05](./05-zero-tool.md) et les valeurs intégrées dans
-`config.h` (reflashez si elles ont changé) ; ici, lancez simplement `k` pour confirmer que les
-centres correspondent aux valeurs intégrées. Ne revenez à la page 05 qu'après avoir ré-indexé un
-palonnier, ré-assemblé, ou si le bras ne repose plus au centre visuel.
+Calibré en usine (valeur par défaut du firmware 1500 / 1500 µs ; les valeurs réelles se lisent
+avec `k`) - **peut être ignoré pour une unité de série**. Dans le parcours DIY, cette étape a déjà
+été faite lors de la [calibration du point zéro de la page 05](./05-zero-tool.md), qui enregistre
+les centres en NVS ; ici, lancez simplement `k` pour vérifier que les centres correspondent aux
+valeurs affichées par la page 05. Ne revenez à la page 05 que si les dents ont été modifiées, si
+le bras a été démonté/ré-assemblé, ou s'il ne repose plus au centre visuel après la rétraction
+.
 
 ## 6.5 Quatre poses couchées et seuil de chute
 
@@ -217,9 +220,12 @@ journal série doit afficher `getup start pose=<matching pose>`.
 
 - [ ] `c` affiche `accel bias ... (saved)` ;
 - [ ] `t` montre des directions correctes sur les deux articulations ;
-- [ ] `k` correspond aux centres intégrés (ou vous avez refait la mise à zéro selon la page 05 et
-      l'avez intégrée) ;
+- [ ] `k` correspond aux centres enregistrés en NVS (ou vous avez refait la mise à zéro et
+      l'enregistrement selon la page 05) ;
 - [ ] les quatre poses couchées déclenchent `getup start`.
+
+> Flasher l'image complète à `0x0` efface la NVS ; refaites donc aussi `c`
+> (voir [page 03, 3.1](./03-build-flash.md)).
 
 ---
 

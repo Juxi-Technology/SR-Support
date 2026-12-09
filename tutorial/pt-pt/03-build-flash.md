@@ -12,7 +12,7 @@ description: Gravar o firmware SR-Support B-line a partir do bin pré-compilado 
 
 ## 3.1 Gravar a imagem pré-compilada (recomendado para clientes)
 
-1. Certifique-se de que tem `firmware/releases/sr_support_b_ptk_factory.bin` (somas de
+1. Certifique-se de que tem `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` (somas de
    verificação em `SHA256SUMS`, ao lado);
 2. Entre no modo de transferência: mantenha **BOOT** premido, toque em **RST**, liberte
    **BOOT**;
@@ -22,10 +22,17 @@ description: Gravar o firmware SR-Support B-line a partir do bin pré-compilado 
    - Linha de comandos em Windows / Linux / macOS:
 
      ```bash
-     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
      ```
 
 4. Prima RST quando terminar e leia o registo como em 3.3.
+
+> **Gravar a imagem completa apaga a calibração**: a imagem de fábrica em `0x0` é uma imagem
+> contínua desde 0x0, pelo que a partição NVS (0x9000, centros dos servos + zero da IMU) é
+> sobrescrita com dados em branco. Após atualizar, refaça o zero
+> ([página 05](./05-zero-tool.md)) e a calibração `c`
+> ([página 06](./06-debug-and-calibrate.md)). O `pio run -t upload` (3.2) grava apenas a
+> partição da aplicação e preserva a NVS.
 
 > Para gravação / depuração série pode alimentar o ESP32 por USB e deixar a fonte de 5 V apenas
 > para os servos (as duas opções de alimentação estão na [página 04, secção 4.4](./04-assembly.md)).
@@ -36,30 +43,30 @@ description: Gravar o firmware SR-Support B-line a partir do bin pré-compilado 
 > do esptool.
 
 > A centragem na montagem não precisa de uma segunda imagem: após gravar esta, ligue — ambos os
-> servos vão para o zero do firmware (1681 / 1456 µs) — depois desligue e instale os horns
+> servos vão para o zero do firmware (1500 / 1500 µs) — depois desligue e instale os horns
 > ([página 04, secção 4.2](./04-assembly.md)). Opcionalmente, envie `e` para os colocar primeiro
-> no centro elétrico de 1520 µs (equivalente).
+> na referência fixa de 1520 µs (equivalente).
 
 ## 3.2 Compilar e gravar a partir do código-fonte (programadores)
 
 Ambiente: [página 02, secção 2.5](./02-environment.md). Projeto:
-`firmware/sr_support_b_ptk/` (ambiente `ptk7452`).
+`firmware/sr_support_b_s3mini_lsm6ds3/`.
 
 ```bash
 # Build
-pio run -d firmware/sr_support_b_ptk
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3
 
 # Flash (replace COM27 with your port)
-pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload --upload-port COM27
 ```
 
 > Execute estes comandos na pasta `SR-Support` com o `.venv` ativado (página 02, secção 2.3);
-> são idênticos nas três plataformas — substitua `COM27` em `--upload-port` pela sua porta.
+> são idênticos nas três plataformas — substitua `--upload-port COM27` pela sua porta.
 > Feche tudo o que estiver a ocupar a porta série (monitor série, `tools/hw_monitor.py`) antes
 > de gravar, caso contrário obtém `could not open port` / `Access is denied`.
 
-Uma compilação bem-sucedida usa cerca de 56% de RAM e 30% de Flash (WiFi + servidor web
-incluídos; compilações anteriores sem WiFi usavam cerca de 7% / 12%).
+Uma compilação bem-sucedida usa cerca de 56% de RAM e 32% de Flash (4 MB de flash, partição
+`huge_app`).
 
 ## 3.3 Monitor série
 
@@ -94,7 +101,9 @@ Após abrir a porta, se a placa acabou de ser ligada ou se premiu RST, verá pri
 arranque; caso contrário, prima RST uma vez. Após o reset deverá ver:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up ... | w ... | q ... | qd ... | run
 ```
@@ -120,8 +129,9 @@ Escreva cada comando na **caixa de envio** do monitor/assistente série e prima 
 | `l` | Registo rápido de 3 s a 50 Hz |
 | `k` | Imprimir as larguras de impulso centrais dos dois servos |
 | `o` / `p` | Ajuste fino do centro do ombro ±10 µs |
-| `z` | Zero tipo encoder: a postura atual passa a q=0 para ambas as juntas; imprime os novos impulsos (apenas em RAM; ver [página 05](./05-zero-tool.md)) |
-| `e` | Centro elétrico (opcional): ambos os servos a 1520 µs para montar os horns no centro elétrico; o habitual é ligar até ao zero do firmware e montar aí (ver [página 04, 4.2](./04-assembly.md)) |
+| `z` | Zero tipo encoder: a postura atual passa a q=0 para ambas as juntas; imprime os novos impulsos e guarda-os na NVS (mantidos após reiniciar; ver [página 05](./05-zero-tool.md)) |
+| `q` | Apaga os centros guardados e repõe os valores predefinidos do firmware |
+| `e` | Referência fixa (opcional): ambos os servos a 1520 µs, para montar os horns com um impulso fixo; o habitual é ligar até ao zero do firmware e montar aí (ver [página 04, 4.2](./04-assembly.md)) |
 | `d` | Alternar o fluxo do gémeo a 50 Hz (gémeo MuJoCo; o mesmo interruptor na página de estado) |
 | `w` | Alternar o WiFi (hotspot + página de estado/aprovisionamento, ver [página 08](./08-wifi.md)) |
 | `v` / `b` | Inverter o sinal do ombro / do cotovelo |

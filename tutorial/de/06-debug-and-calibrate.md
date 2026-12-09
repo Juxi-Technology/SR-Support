@@ -14,11 +14,10 @@ Dies ist die **funktionale Prüfung und Kalibrierung des gesamten Roboters** nac
 Flashen und Nullpunkt-Kalibrierung; arbeiten Sie sie der Reihe nach durch, bevor Sie den Roboter
 verwenden.
 
-> **Stromversorgung beim Debuggen**: USB überträgt nur serielle Daten. `c` benötigt nur die IMU
-> (die Servos dürfen unversorgt bleiben); `t` / `z` / `e` benötigen die 5-V-Servoschiene. Wenn
-> Sie den ESP32 nicht aus zwei Quellen speisen wollen, ziehen Sie den 5-V-Zweig zum ESP32 ab,
-> versorgen ihn allein über USB und lassen das 5-V-Netzteil nur die Servos speisen – ein normaler
-> Aufbau, siehe [Seite 04, Abschnitt 4.4](./04-assembly.md).
+> **Stromversorgung beim Debuggen**: USB überträgt nur die seriellen Daten. `c` benötigt nur die
+> IMU (die Servos dürfen unversorgt bleiben); `t` / `z` / `e` benötigen 5 V an J1
+> (Servostromversorgung). Flashen, serielle Überwachung und die `c`-Kalibrierung laufen mit USB
+> allein; Details siehe [Seite 04, Abschnitt 4.4](./04-assembly.md).
 
 ## 6.1 Serielle Schnittstelle öffnen und Telemetrie lesen
 
@@ -37,7 +36,9 @@ wurde oder Sie RST gedrückt haben; falls kein Boot-Protokoll erscheint, drücke
 Danach folgt alle 250 ms eine Telemetriezeile:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up -0.01 +0.02 +1.00 | w  0.0  0.0  0.0 | q +0.00 +0.00 | qd  0.0  0.0 | run
 ```
@@ -112,9 +113,9 @@ orientierte IMU aufdeckt.
 
 Vorgehen (Servostromversorgung nicht erforderlich):
 
-1. Führen Sie zuerst die mechanische Orientierungsprüfung auf
-   [Seite 04, Abschnitt 4.5](./04-assembly.md) durch (Schulterwelle zur IMU −Y, Ellenbogenwelle
-   zur IMU +X);
+1. Führen Sie zuerst den Richtungs-Selbsttest auf
+   [Seite 04, Abschnitt 4.5](./04-assembly.md) durch (aufrecht `up≈(0,0,1)`, die vier Liegeposen
+   stimmen mit der Tabelle in 6.5 überein);
 2. Stellen Sie den Roboter aufrecht auf einen WASSERWAAGERECHTEN Tisch, lassen Sie ihn los, Kabel
    dürfen nicht ziehen;
 3. Tippen Sie `c` und drücken Sie die Eingabetaste im seriellen Monitor oder bei `cmd>` von
@@ -158,19 +159,20 @@ Vorgehen (Servostromversorgung nicht erforderlich):
 
 | Prüfung | Methode | Erwartet |
 |---|---|---|
-| Mitten | `k` | `centers: shoulder 1681 us, elbow 1456 us` (Werte der visuellen Mitte, eingebrannt 2026-11; neu nullen gemäß [Seite 05](./05-zero-tool.md)) |
+| Mitten | `k` | `centers: shoulder 1500 us, elbow 1500 us` (Firmware-Standard; nach der Kalibrierung gelten die in NVS gespeicherten Werte, siehe [Seite 05](./05-zero-tool.md)) |
 | Schulter-Trim | `o` / `p` (±10 µs) | Arm senkrecht bei `q=0` |
 | Richtung | `m 0.5 0` / `m 0 0.5` | Schulter + → großer Arm in Richtung −Y; Ellenbogen + → Unterarm in Richtung +X |
 | Vorzeichenumkehr | `v` (Schulter) / `b` (Ellenbogen) | Nur wenn eine Richtung vertauscht ist |
 | Selbsttest | `t` | Kleine Bewegung an beiden Gelenken, dann Mitte |
 | Neutral | `m 0 0` oder `r` | Arm senkrecht |
 
-Gelenkgrenzen:
+Gelenkgrenzen (Firmware):
 
-- Manuelle Schulterbefehle `[-1.85, +1.82]` rad; Ellenbogen mechanisch `±1.55` rad (vom Ausführer
-  erreichbar);
-- Manuelle `m`-Befehle begrenzen den Ellenbogen auf `[-0.90, +0.70]` rad;
-- PWM-Ausgang 500–2500 µs bei 50 Hz.
+- Schulter und Ellenbogen: Grenze für manuelle `m`-Befehle und die Policy-Ausgabe `±1,45` rad
+  (`Q_HALF_RANGE`);
+- Die internen Wegpunkte des Aufricht-Ausführers erreichen größere Winkel und werden letztlich
+  durch die PWM-Ausgabe auf 600–2400 µs begrenzt;
+- PWM-Ausgabebereich 600–2400 µs, 50 Hz (14-Bit-LEDC).
 
 Tippen Sie diese nacheinander in das **Sendefeld** des seriellen Monitors/Assistenten (nach jedem
 die Eingabetaste):
@@ -188,13 +190,12 @@ Richtung **+X**. Falsche Richtung: mit `v` / `b` umkehren oder das Servohorn neu
 
 ## 6.4 Mittenprüfung
 
-Im Werk eingebrannt (Schulter 1681 µs / Ellenbogen 1456 µs) – **bei einem Seriengerät
-überspringbar**. In einem DIY-Bau wurde dies bereits mit der
-[Nullpunkt-Kalibrierung auf Seite 05](./05-zero-tool.md) erledigt und die Werte in `config.h`
-festgeschrieben (neu flashen, falls sie sich geändert haben); führen Sie hier nur `k` aus, um zu
-bestätigen, dass die Mitten mit den eingebrannten Werten übereinstimmen. Kehren Sie nur nach dem
-Neuindexieren eines Servohorns, erneuter Montage oder wenn der Arm nicht mehr in der visuellen
-Mitte ruht, zu Seite 05 zurück.
+Im Werk kalibriert (Firmware-Standard 1500 / 1500 µs; maßgeblich ist der `k`-Messwert) – **bei
+einem Seriengerät überspringbar**. In einem DIY-Bau wurde dies bereits mit der
+[Nullpunkt-Kalibrierung auf Seite 05](./05-zero-tool.md) erledigt; die Mitten landen dabei in
+NVS. Führen Sie hier nur `k` aus, um zu bestätigen, dass die Mitten zu den auf Seite 05
+ausgegebenen Werten passen. Kehren Sie nur nach dem Neuindexieren eines Servohorns, erneuter
+Montage oder wenn der Arm nicht mehr in der visuellen Mitte ruht, zu Seite 05 zurück.
 
 ## 6.5 Vier Liegeposen und das Fall-Gate
 
@@ -222,9 +223,12 @@ innerhalb von 0,5 s muss das serielle Protokoll `getup start pose=<matching pose
 
 - [ ] `c` gibt `accel bias ... (saved)` aus;
 - [ ] `t` zeigt an beiden Gelenken die korrekten Richtungen;
-- [ ] `k` entspricht den eingebrannten Mitten (oder Sie haben gemäß Seite 05 neu genullt und dies
-      festgeschrieben);
+- [ ] `k` entspricht den in NVS gespeicherten Mitten (oder Sie haben gemäß Seite 05 neu genullt und dies
+      gespeichert);
 - [ ] alle vier Liegeposen lösen `getup start` aus.
+
+> Das Flashen des Gesamtimages auf `0x0` löscht die NVS; daher `c` ebenfalls erneut ausführen
+> (siehe [Seite 03, 3.1](./03-build-flash.md)).
 
 ---
 

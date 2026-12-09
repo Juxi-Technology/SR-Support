@@ -56,8 +56,7 @@ python tools/hw_monitor.py COM27
 
 - イベントと 5 秒ごとのテレメトリサマリを `logs/hw_monitor.log` に追記します。
 - `getup start`、`executor re-plan`、`standing`、`executor timeout`、`IMU lost` などを記録します。
-- サーボエンベロープ（肩 `[-1.85,+1.82]`、肘 `±1.55`）をチェックし、違反時は `!! VIOLATION` を
-  書き込みます。
+- 関節角の範囲外を自動チェックし、範囲外のときは `!! VIOLATION` を書き込みます。
 - 実行器の動作中は 0.2 秒ごとにトレースを出力します：
 
 ```text
@@ -77,7 +76,7 @@ executor pose=roll_neg ph=3 tick=9 tgt=(2.00,-0.80) up=(0.58,-0.24,-0.77) q=(2.0
 
 ## 7.5 記録の保持
 
-各テストについて、姿勢、`done` で終了したか、所要時間、切り替え回数、違反の有無を記録してください。`logs/hw_monitor.log` が正式な記録です。
+各テストでは、姿勢、`done` に至ったか、所要時間、切り替え回数、範囲外がなかったかを記録することをおすすめします。ログファイルがそのまま記録になり、`logs/hw_monitor.log` のタイムスタンプで検索できます。
 
 ---
 

@@ -59,7 +59,7 @@ UartAssist para Windows están en la [página 03, sección 3.3](./03-build-flash
 
 - Añade eventos y resúmenes de telemetría cada 5 segundos a `logs/hw_monitor.log`;
 - Registra `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost`, etc.;
-- Comprueba la envolvente de los servos (hombro `[-1.85,+1.82]`, codo `±1.55`) y escribe `!! VIOLATION`;
+- Comprueba automáticamente si los ángulos articulares se salen de rango y escribe `!! VIOLATION` si ocurre;
 - Mientras el ejecutor funciona, imprime una traza cada 0.2 s:
 
 ```text

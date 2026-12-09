@@ -17,9 +17,9 @@ substituído, a IMU for substituída/remontada (recalibre o acelerômetro), ou o
 repousar no centro visual após retrair.
 
 > `z` apenas desloca o zero de software; ele **não** muda como o índice do horn divide o curso
-> (PWM 500-2500 µs). Se, após a zeragem, uma direção ficar sem faixa (o pulso satura em
-> 500/2500 µs e o braço não alcança um ângulo exigido pela sequência), reindexe o horn (cerca de
-> 2 dentes no ombro) e zere novamente.
+> (PWM 600–2400 µs). Se, após a zeragem, faltar curso em alguma direção (o servo é limitado por
+> 600/2400 µs e o braço não alcança um ângulo exigido pela sequência), remova o horn e ajuste o
+> índice (no MG90S, ~1–2 dentes) e depois volte para rezerar.
 
 Momento: após o robô estar totalmente montado e o firmware principal gravado (o caminho DIY segue
 03 → 04 → 05).
@@ -58,31 +58,39 @@ larguras de pulso centrais correspondentes.
 3. Pressione `z`; o firmware imprime:
 
    ```text
-   zero set: shoulder XXXX us, elbow XXXX us (current pose is now q = 0)
+   zero set: shoulder XXXX us, elbow XXXX us (current pose is now q = 0; saved)
    ```
 
 4. Verificação de sanidade: pressione `n` (home), mova um pouco, vá para home de novo — o braço
    deve voltar ao centro visual que você acabou de definir.
 
-## 5.3 Gravação permanente (obrigatória quando estiver satisfeito)
+## 5.3 Gravação, verificação e restauração
 
-`z` só altera a RAM; um reboot restaura o zero antigo. Quando estiver satisfeito:
+Toda alteração feita com `z`, `o` ou `p` é gravada na NVS e recarregada na inicialização, então
+o zero sobrevive a um ciclo de energia e não é preciso regravar o firmware para mantê-lo. Quando
+estiver satisfeito:
 
-1. Escreva os dois valores de pulso no `config.h`
-   (`SERVO_SHOULDER_CENTER_US` / `SERVO_CENTER_US`);
-2. Desloque todos os waypoints de `EXEC_REF*` e de `training/b_line/getup_reference_b39.py` pelos
-   mesmos offsets (ombro/cotovelo, cada um −Δ rad);
-3. Regrave o firmware e reteste as quatro direções ([página 07](./07-self-righting.md)).
-
-> Um toque errado é inofensivo: zere novamente para sobrescrever.
+1. Desligue a alimentação e ligue de novo; o braço deve voltar à pose que você acabou de definir;
+2. Pressione `k`; os dois valores de pulso devem coincidir com o que o `z` imprimiu;
+3. Se o zero se deslocou muito em relação ao anterior (troca de servo, reindexação do horn),
+   desloque todos os waypoints de `EXEC_REF*` e de `training/b_line/getup_reference_b39.py` pelos
+   mesmos offsets (ombro/cotovelo, cada um −Δ rad), regrave o firmware e reteste as quatro
+   direções ([página 07](./07-self-righting.md)). Um ajuste de poucos graus pode pular esta
+   etapa;
+4. Para descartar o zero gravado e voltar ao padrão do firmware, envie `q` de um monitor serial.
 
 ## 5.4 Comandos relacionados
 
 | Comando | Função |
 |---|---|
-| `z` | A pose atual vira q=0 para as duas juntas; imprime os novos pulsos centrais (apenas na RAM) |
+| `z` | A pose atual vira q=0 para as duas juntas; imprime os novos pulsos centrais e os grava na NVS |
 | `k` | Lê os pulsos centrais atuais (ombro/cotovelo, µs) |
-| `o` / `p` | Ajuste ao vivo de ±10 µs no centro do ombro (redefinido no reboot) |
+| `o` / `p` | Ajuste de ±10 µs no centro do ombro, aplicado e gravado na NVS na hora |
+| `q` | Apaga os centros gravados e volta aos padrões do firmware (monitor serial, não a tecla de saída da ferramenta) |
+
+> Regravar a imagem de fábrica em `0x0` apaga a NVS (centros e zero da IMU); refaça o zero e
+> o `c`. O `pio run -t upload` preserva a calibração
+> ([página 03, 3.1](./03-build-flash.md)).
 
 ---
 

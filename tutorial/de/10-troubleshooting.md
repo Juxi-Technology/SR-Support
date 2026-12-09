@@ -13,7 +13,7 @@ Tools / der Windows-UartAssist-Download stehen auf [Seite 03, Abschnitt 3.3](./0
 
 | Symptom | Wahrscheinliche Ursache | Lösung |
 |---|---|---|
-| `waiting for IMU startup 5000 ms...` danach `IMU not ready` | Langsames Hochfahren der IMU, fehlerhafte Verkabelung, falsche Adresse | 5–10 s warten; 3V3, SDA=GPIO6 / SCL=GPIO7 und Adresse 0x23 prüfen |
+| Zuerst `IMU not ready; retrying for up to 2 s...`, danach `IMU not found; check wiring/address 0x6A` | Schlechte IMU-Verkabelung, falsche Adresse, CS/SA0 falsch angeschlossen | 3V3-Versorgung, SDA=GP6 / SCL=GP7, `CS`→3V3, `SA0`→GND prüfen; das Modul muss ein LSM6DS3 sein (WHO_AM_I 0x69) |
 | Wiederholtes `IMU lost -> bus reset + re-init` | Lange oder lockere I²C-Leitungen | Leitungen kürzen, Steckverbindungen neu einsetzen |
 | Flashen schlägt fehl mit `could not open port` / `Access is denied` | Serielle Schnittstelle durch Monitor belegt | Zuerst `hw_monitor.py` oder den seriellen Monitor schließen |
 | Roboter startet nach dem Ablegen nicht | Körper nicht ruhig, oder eine Hand berührt ihn | Loslassen und ≥0,5 s still halten; auf `getup start` achten |
@@ -21,6 +21,7 @@ Tools / der Windows-UartAssist-Download stehen auf [Seite 03, Abschnitt 3.3](./0
 | Lauf stoppt und gibt nach 14 s `executor timeout` aus | Referenz nicht abgeschlossen | Normaler Fallback; automatische Wiederholung nach 1,5 s; Protokoll aufbewahren |
 | Gelegentliche `executor re-plan`-Ereignisse | Normaler Fallback nach einem fehlgeschlagenen `roll_neg`-Druck | Prüfen, ob es mit `done` endet |
 | Servo brummt / wird heiß | Blockieren oder klemmendes Ziel | `x` senden oder Strom unterbrechen; Grenzen und mechanischen Freiraum prüfen |
+| Servo brummt beim Einschalten oder bei Bewegungen dauerhaft, große Abweichung von der Mitte | Die Aufnahme klemmt das Servogehäuse ein, das Getriebe des MG90S stockt | Aufnahme lösen oder nacharbeiten, den Servo von Hand drehen und erst montieren, wenn er leicht läuft |
 | Arm stößt bei der Selbstaufrichtung an den Körper | Große Schulterbewegung | `Q_SHOULDER_MAX` und Freiraum prüfen; Basishöhe von ~68 mm einhalten |
 | `up` passt nicht zur realen Pose (anhaltende Neigung von 5°+ im Liegen) | Beschleunigungs-Nullpunkt-Offsets nicht kalibriert | Roboter waagerecht aufstellen und `c` senden (siehe [Seite 06, 6.2](./06-debug-and-calibrate.md)) |
 | Arm ruht nach dem Einfahren nicht in der visuellen Mitte | Nullpunkt verschoben (neu indexiert/neu montiert ohne erneutes Nullen) | Mit dem [Werkzeug auf Seite 05](./05-zero-tool.md) neu nullen und festschreiben |

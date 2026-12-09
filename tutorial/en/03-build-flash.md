@@ -11,7 +11,7 @@ description: Flash the SR-Support B-line firmware from the prebuilt bin (Flash D
 
 ## 3.1 Flash the prebuilt image (recommended for customers)
 
-1. Make sure you have `firmware/releases/sr_support_b_ptk_factory.bin` (checksums in
+1. Make sure you have `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` (checksums in
    `SHA256SUMS` next to it);
 2. Enter download mode: hold **BOOT**, tap **RST**, release **BOOT**;
 3. Flash it (tool setup on [page 02, section 2.4](./02-environment.md); run these commands in
@@ -20,10 +20,16 @@ description: Flash the SR-Support B-line firmware from the prebuilt bin (Flash D
    - Windows / Linux / macOS command line:
 
      ```bash
-     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
      ```
 
 4. Press RST when done and read the log as in 3.3.
+
+> **A full-image flash clears the calibration**: the `0x0` factory image is one contiguous
+> image starting at 0x0, so the NVS partition (0x9000, servo centers + IMU bias) is overwritten
+> with blank data. After an upgrade, redo the zeroing ([page 05](./05-zero-tool.md)) and the
+> `c` calibration ([page 06](./06-debug-and-calibrate.md)). A PlatformIO `-t upload` (3.2)
+> writes only the app partition and keeps NVS.
 
 > For flashing / serial debugging you can power the ESP32 from USB and leave the 5 V supply
 > to the servos only (the two power options are in [page 04, section 4.4](./04-assembly.md)).
@@ -33,21 +39,21 @@ description: Flash the SR-Support B-line firmware from the prebuilt bin (Flash D
 > Flash Download Tool is Windows-only; use the esptool command line elsewhere.
 
 > Assembly centering needs no second image: after flashing this one, power up - both servos
-> drive to the firmware zero (1681 / 1456 µs) - then power off and install the horns
-> ([page 04, section 4.2](./04-assembly.md)). Optionally send `e` to put them at the 1520 µs
-> electrical center first (equivalent).
+> drive to the firmware zero (1500 / 1500 µs) - then power off and install the horns
+> ([page 04, section 4.2](./04-assembly.md)). Optionally send `e` to put them at the fixed
+> 1520 µs reference pose first (equivalent).
 
 ## 3.2 Build and flash from source (developers)
 
 Environment: [page 02, section 2.5](./02-environment.md). Project:
-`firmware/sr_support_b_ptk/` (environment `ptk7452`).
+`firmware/sr_support_b_s3mini_lsm6ds3/`.
 
 ```bash
 # Build
-pio run -d firmware/sr_support_b_ptk
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3
 
 # Flash (replace COM27 with your port)
-pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload --upload-port COM27
 ```
 
 > Run these in the `SR-Support` folder with `.venv` activated (page 02, section 2.3); they are
@@ -55,8 +61,7 @@ pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
 > anything holding the serial port (serial monitor, `tools/hw_monitor.py`) before flashing,
 > otherwise you get `could not open port` / `Access is denied`.
 
-A successful build uses about RAM 56% and Flash 30% (WiFi + web server included; earlier
-builds without WiFi were about 7% / 12%).
+A successful build uses about RAM 56% and Flash 32% (4 MB Flash, `huge_app` partition).
 
 ## 3.3 Serial monitor
 
@@ -89,7 +94,9 @@ After opening the port, if the board was just powered or you pressed RST you wil
 boot log first; if not, press RST once. After reset you should see:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up ... | w ... | q ... | qd ... | run
 ```
@@ -115,8 +122,9 @@ Type every command into the **send box** of the serial monitor/assistant and pre
 | `l` | 3 s 50 Hz fast log |
 | `k` | Print both servo center pulse widths |
 | `o` / `p` | Shoulder center ±10 µs trim |
-| `z` | Encoder-style zero: current pose becomes q=0 for both joints; prints the new pulses (RAM only; see [page 05](./05-zero-tool.md)) |
-| `e` | Electrical center (optional): both servos to 1520 µs for mounting the horns at the electrical center; the usual way is to power up to the firmware zero and mount there (see [page 04, 4.2](./04-assembly.md)) |
+| `z` | Encoder-style zero: current pose becomes q=0 for both joints; prints the new pulses and saves them to NVS (kept across reboots; see [page 05](./05-zero-tool.md)) |
+| `q` | Clear the stored centers and return to the firmware defaults |
+| `e` | Fixed reference pose (optional): both servos to 1520 µs for mounting the horns at a fixed pulse; the usual way is to power up to the firmware zero and mount there (see [page 04, 4.2](./04-assembly.md)) |
 | `d` | Toggle the 50 Hz twin stream (MuJoCo twin; same switch on the status page) |
 | `w` | Toggle WiFi (hotspot + status page/provisioning, see [page 08](./08-wifi.md)) |
 | `v` / `b` | Flip shoulder / elbow sign |

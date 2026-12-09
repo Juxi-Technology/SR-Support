@@ -7,7 +7,8 @@ description: Reference model files (MuJoCo XML / STL), firmware parameters, the 
 
 ## 11.1 Reference model files
 
-The simulation uses MuJoCo MJCF (`.xml` + `.stl` meshes), sharing the hardware's own design:
+The simulation uses MuJoCo MJCF (`.xml` + `.stl` meshes), sharing a common source with the
+hardware (the in-house v1 design):
 
 | File | Description |
 |---|---|
@@ -17,7 +18,7 @@ The simulation uses MuJoCo MJCF (`.xml` + `.stl` meshes), sharing the hardware's
 
 No URDF is bundled; for ROS use, export one from the CAD/meshes above.
 
-## 11.2 Firmware parameters (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 Firmware parameters (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | Parameter | Value | Meaning |
 |---|---|---|
@@ -37,12 +38,13 @@ No URDF is bundled; for ROS use, export one from the CAD/meshes above.
 | `EXEC_MIN_SWITCH_AGE` | 25 | Earliest tick for a switch |
 | `EXEC_MAX_SWITCHES` | 5 | Max switches per run |
 | `EXEC_NEUTRAL_MAX` | 120 | Max neutral-retract ticks |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | Shoulder zero pulse (visual-center value baked 2026-11; re-zero per [page 05](./05-zero-tool.md)) |
-| `SERVO_CENTER_US` | 1456 | Elbow zero pulse (same) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | Shoulder manual-command limits |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | Manual range (executor uses ±1.55 mechanically) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | Shoulder zero pulse (firmware default; after calibration the NVS value takes precedence - zero per [page 05](./05-zero-tool.md)) |
+| `SERVO_CENTER_US` | 1500 | Elbow zero pulse (same) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π (MG90S 180° travel) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | PWM output clamp (50 Hz, 14-bit LEDC) |
+| `Q_HALF_RANGE` | 1.45 rad | Joint limit for the policy output and `m` manual commands (shoulder/elbow alike) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | Servo direction |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3 (WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
 | `IMU_YAW90` | 1 | IMU mounted 90° rotated |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | Attitude filter: accel-correction gain / trust band |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | Hotspot (`w` toggles it; on at boot) |
@@ -56,16 +58,20 @@ No URDF is bundled; for ROS use, export one from the CAD/meshes above.
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 Verified status and factory inspection (2026-11-06)
+> Waypoints beyond `±1.45 rad` are issued by the executor as they are and finally cut off by
+> the PWM 600–2400 µs clamp; the sequence values are value-for-value synced with
+> `training/b_line/getup_reference_b39.py`.
 
-- **Factory inspection**: each finished unit gets - servo zeros defined and baked per unit
-  ([page 05](./05-zero-tool.md)), gyro + accel zero calibration (NVS), and a four-direction
-  get-up test before shipping;
-- All four directions verified on the real robot, each as a **direct get-up** (no roll-over),
-  about 1–6 s; no servo envelope violations;
+## 11.4 Verified status and factory inspection (2026-12-07)
+
+- **Factory inspection**: every finished unit, before shipping - servo zeros defined per unit
+  and saved to NVS ([page 05](./05-zero-tool.md)), IMU gyro and accelerometer zero calibration
+  (NVS), and a get-up test in all four directions;
+- All four get-up directions passed on the real robot (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
+  each as a **direct get-up** (no roll-over), about 1–6 s;
 - `roll_neg` final recipe: full-travel direct press + elbow-wedge pumps ×2, whip-slam retry as
   fallback (the earlier roll-over + re-plan scheme is retired);
-- The attitude pipeline was corrected with accel-bias calibration (see
+- The attitude pipeline was additionally corrected with IMU accel-zero calibration (see
   [page 06, 6.2](./06-debug-and-calibrate.md)); lying poses now match the real robot;
 - `roll_neg` still does not reproduce in the 1× mass simulation model (arm mass/friction
   differ); that is a known model gap - the hardware firmware is validated on hardware.

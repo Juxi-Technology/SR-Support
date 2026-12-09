@@ -17,7 +17,7 @@ description: 参考模型文件（MuJoCo XML / STL）、固件参数表、四姿
 
 本仓库未附带 URDF；如需 ROS 使用，可由上述 CAD/网格导出。
 
-## 11.2 固件关键参数（`firmware/sr_support_b_ptk/include/config.h`）
+## 11.2 固件关键参数（`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`、`servo_profile.h`）
 
 | 参数 | 值 | 说明 |
 |---|---|---|
@@ -37,12 +37,13 @@ description: 参考模型文件（MuJoCo XML / STL）、固件参数表、四姿
 | `EXEC_MIN_SWITCH_AGE` | 25 | 参考启动后允许切换的最早拍数 |
 | `EXEC_MAX_SWITCHES` | 5 | 单次运行最多切换次数 |
 | `EXEC_NEUTRAL_MAX` | 120 | 中立回撤最长拍数 |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | 肩零点脉宽（2026-11 视觉中位固化；以 [05 页](./05-zero-tool.md) 定零为准） |
-| `SERVO_CENTER_US` | 1456 | 肘零点脉宽（同上） |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | 肩手动命令限位 |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | 手动范围（执行器机械行程 ±1.55） |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | 肩零点脉宽（固件默认；标定后 NVS 值优先，以 [05 页](./05-zero-tool.md) 定零为准） |
+| `SERVO_CENTER_US` | 1500 | 肘零点脉宽（同上） |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π（MG90S 180° 行程） |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | PWM 输出限幅（50 Hz，14 位 LEDC） |
+| `Q_HALF_RANGE` | 1.45 rad | 策略输出与 `m` 手动命令的关节限位（肩/肘相同） |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | 舵机方向 |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3（WHO_AM_I 0x69），104 Hz、±4 g、±500 dps |
 | `IMU_YAW90` | 1 | IMU 安装偏转 90° 的坐标换算 |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | 姿态滤波：加速度修正增益 / 信任带 |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | 热点（`w` 开关，上电默认开） |
@@ -56,11 +57,15 @@ description: 参考模型文件（MuJoCo XML / STL）、固件参数表、四姿
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → 收臂` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → 收臂` |
 
-## 11.4 验证状态与出厂检验（2026-11-06）
+> 路点中超过 `±1.45 rad` 的关节角由执行器直接下发，最终由 PWM 600–2400 µs 限幅截住；
+> 序列值与 `training/b_line/getup_reference_b39.py` 逐值同步。
 
-- **出厂检验**：每台成品在出厂前完成——舵机零点按 [05 页](./05-zero-tool.md) 逐台定零并固化、
-  IMU 陀螺与加速度计零点标定（NVS）、四方向扶正逐台测试通过；
-- 四个方向实机扶正全部通过，均为**直接起身**（无需翻滚），约 1–6 秒，全程无舵机越界；
+## 11.4 验证状态与出厂检验（2026-12-07）
+
+- **出厂检验**：每台成品在出厂前完成——舵机零点按 [05 页](./05-zero-tool.md) 逐台定零并写入
+  NVS、IMU 陀螺与加速度计零点标定（NVS）、四方向扶正逐台测试通过；
+- 四个方向实机扶正全部通过（ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S），均为
+  **直接起身**（无需翻滚），约 1–6 秒；
 - `roll_neg` 最终方案：全行程直接按压 + 肘部楔形泵 ×2，失败时鞭甩下砸重试（早期依赖
   "滚过顶部 + 姿态重规划"的方案已废弃）；
 - 状态机另经 IMU 加速度计零点标定修正（见 [06 调试页 6.2](./06-debug-and-calibrate.md)），

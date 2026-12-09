@@ -13,7 +13,7 @@ descarga de UartAssist para Windows están en la [página 03, sección 3.3](./03
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
-| `waiting for IMU startup 5000 ms...` y luego `IMU not ready` | Arranque lento de la IMU, cableado defectuoso, dirección incorrecta | Espera 5–10 s; comprueba 3V3, SDA=GPIO6 / SCL=GPIO7, dirección 0x23 |
+| El puerto serie imprime primero `IMU not ready; retrying for up to 2 s...` y luego `IMU not found; check wiring/address 0x6A` | Cableado de la IMU defectuoso, dirección incorrecta, CS/SA0 mal conectados | Comprueba la alimentación de 3V3, SDA=GP6 / SCL=GP7, `CS`→3V3, `SA0`→GND; el módulo debe ser un LSM6DS3 (WHO_AM_I 0x69) |
 | `IMU lost -> bus reset + re-init` repetido | Cables I²C largos o flojos | Acorta los cables, reasienta las conexiones |
 | El flasheo falla con `could not open port` / `Access is denied` | El puerto serie lo ocupa el monitor o el asistente serie | Cierra antes `hw_monitor.py` o el monitor serie |
 | El robot no arranca tras colocarlo | El cuerpo no está quieto, o una mano lo toca | Suelta y mantén quieto ≥0.5 s; espera `getup start` |
@@ -21,9 +21,10 @@ descarga de UartAssist para Windows están en la [página 03, sección 3.3](./03
 | La ejecución se detiene e imprime `executor timeout` tras 14 s | La referencia no terminó | Respaldo normal; reintento automático tras 1.5 s; conserva el registro |
 | Eventos `executor re-plan` ocasionales | Respaldo normal tras una presión de `roll_neg` fallida | Comprueba si termina con `done` |
 | El servo zumba / se calienta | Bloqueo o objetivo que agarrota | Envía `x` o corta la alimentación; comprueba límites y holgura mecánica |
+| Al encender o durante el movimiento el servo zumba de forma continua y vuelve al centro con mucho error | El alojamiento pinza la carcasa del servo y el tren de engranajes del MG90S se atasca | Afloja o retoca el alojamiento, gira el brazo a mano para confirmar que se mueve con suavidad y vuelve a montarlo |
 | El brazo golpea el cuerpo durante el auto-enderezamiento | Movimiento grande del hombro | Comprueba `Q_SHOULDER_MAX` y la holgura; mantén la altura de base de ~68 mm |
 | `up` no coincide con la postura real (inclinación persistente de 5°+ estando tumbado) | Desfases de cero del acelerómetro sin calibrar | Pon el robot nivelado y envía `c` (véase la [página 06, 6.2](./06-debug-and-calibrate.md)) |
-| El brazo no descansa en el centro visual tras retraerse | Cero desplazado (reindexado/remontado sin volver a poner a cero) | Vuelve a poner a cero con la [herramienta de la página 05](./05-zero-tool.md) y graba el valor |
+| El brazo no descansa en el centro visual tras retraerse | Cero desplazado (reindexado/remontado sin volver a poner a cero) | Vuelve a poner a cero con la [herramienta de la página 05](./05-zero-tool.md) (se guarda automáticamente) |
 | El servo zumba/castañetea tras una incorporación | Autoexcitación transitoria del servo analógico tras movimiento grande/bloqueos (la salida es constante) | Se amortigua solo; añade arandelas de goma amortiguadoras o usa un servo digital; sujetar el brazo lo silencia al instante |
 | Página de estado / aprovisionamiento inaccesible | Proxy del navegador no eludido, o punto de acceso apagado | Añade `192.168.4.1` a las excepciones del proxy; envía `w` para activar el WiFi |
 

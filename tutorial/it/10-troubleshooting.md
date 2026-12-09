@@ -13,7 +13,7 @@ download di UartAssist per Windows sono alla [pagina 03, sezione 3.3](./03-build
 
 | Sintomo | Causa probabile | Soluzione |
 |---|---|---|
-| `waiting for IMU startup 5000 ms...` poi `IMU not ready` | Avvio lento dell'IMU, cablaggio difettoso, indirizzo errato | Attendi 5–10 s; controlla 3V3, SDA=GPIO6 / SCL=GPIO7, indirizzo 0x23 |
+| Alla seriale compare prima `IMU not ready; retrying for up to 2 s...`, poi `IMU not found; check wiring/address 0x6A` | Cablaggio dell'IMU difettoso, indirizzo errato, CS/SA0 collegati male | Controlla l'alimentazione 3V3, SDA=GP6 / SCL=GP7, `CS`→3V3, `SA0`→GND; il modulo deve essere un LSM6DS3 (WHO_AM_I 0x69) |
 | Ripetuti `IMU lost -> bus reset + re-init` | Fili I²C lunghi o allentati | Accorcia i fili, reinserisci i connettori |
 | Il flash fallisce con `could not open port` / `Access is denied` | Porta seriale occupata da monitor/monitor seriale | Chiudi prima `hw_monitor.py` o il monitor seriale |
 | Il robot non parte dopo essere stato posato | Corpo non fermo, o una mano lo tocca | Lascialo e tienilo fermo per ≥0.5 s; osserva `getup start` |
@@ -21,6 +21,7 @@ download di UartAssist per Windows sono alla [pagina 03, sezione 3.3](./03-build
 | L'esecuzione si ferma e stampa `executor timeout` dopo 14 s | La sequenza di riferimento non è terminata | Fallback normale; nuovo tentativo automatico dopo 1.5 s; conserva il log |
 | Occasionali eventi `executor re-plan` | Fallback normale dopo una pressione `roll_neg` fallita | Controlla se termina con `done` |
 | Il servomotore ronza / si surriscalda | Stallo o target in blocco | Invia `x` o togli alimentazione; controlla i limiti e il gioco meccanico |
+| All'accensione o durante il movimento il servomotore ronza di continuo e il centro è molto fuori | L'alloggiamento stringe la scocca del servomotore e il riduttore dell'MG90S si impunta | Allenta o rifinisci l'alloggiamento, verifica a mano che il movimento sia fluido e poi rimonta |
 | Il braccio urta il corpo durante l'auto-raddrizzamento | Movimento ampio della spalla | Controlla `Q_SHOULDER_MAX` e il gioco; mantieni l'altezza della base di ~68 mm |
 | `up` non corrisponde alla posa reale (inclinazione persistente di 5°+ da sdraiato) | Offset di zero dell'accelerometro non calibrati | Metti il robot in piano e invia `c` (vedi [pagina 06, 6.2](./06-debug-and-calibrate.md)) |
 | Il braccio non si ferma al centro visivo dopo la ritrazione | Zero derivato (re-indicizzazione/riassemblaggio senza riazzeramento) | Riazzera con lo [strumento della pagina 05](./05-zero-tool.md) e memorizza |

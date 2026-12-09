@@ -16,7 +16,7 @@ description: Antes de começar — crie e ative o .venv do projeto, obtenha o fi
 
 - Windows, Linux ou macOS (cada comando abaixo é indicado para os três quando relevante);
 - um cabo USB **de dados** (um cabo só de carga não enumera a placa);
-- ESP32-S3-DevKitC-1 (8 MB de flash).
+- ESP32-S3 SuperMini (4 MB de flash, USB-C nativo).
 
 ## 2.2 Obter o código e o firmware pré-compilado
 
@@ -34,7 +34,7 @@ description: Antes de começar — crie e ative o .venv do projeto, obtenha o fi
 
   | Ficheiro | Finalidade |
   |---|---|
-  | `sr_support_b_ptk_factory.bin` | firmware principal (gravar em 0x0; usado também para a centragem na montagem: ligue até ao zero do firmware, `e` opcional) |
+  | `sr_support_b_s3mini_lsm6ds3_factory.bin` | firmware principal (gravar em 0x0; usado também para a centragem na montagem: ligue até ao zero do firmware, `e` opcional) |
   | `SHA256SUMS` | somas de verificação |
 
 ## 2.3 Criar e ativar o ambiente virtual (.venv)
@@ -139,7 +139,7 @@ toolchain**. Certifique-se de que o terminal está na pasta `SR-Support` e o pro
 1. Abra a página oficial «Other Tools» da Espressif e transfira o Flash Download Tools:
    <https://www.espressif.com/en/support/download/other-tools>
 2. Execute-o; selecione **ESP32-S3**, carregue
-   `firmware/releases/sr_support_b_ptk_factory.bin` no endereço `0x0`, escolha a porta e
+   `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` no endereço `0x0`, escolha a porta e
    clique em **START**.
 
 > O Flash Download Tool só existe para Windows; no Linux/macOS use o esptool abaixo.
@@ -159,7 +159,7 @@ pip install esptool -i https://pypi.tuna.tsinghua.edu.cn/simple
 Gravar (`COM27` é a sua porta; Linux `/dev/ttyACM0`, macOS `/dev/tty.usbmodem*`):
 
 ```bash
-python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
 ```
 
 Se a ligação falhar, entre no modo de transferência: mantenha **BOOT** premido, toque em
@@ -185,10 +185,9 @@ No Windows também pode executar `tools/install_platformio.ps1`, que instala nes
 pio --version
 ```
 
-> Versões anteriores do tutorial instalavam o PlatformIO num `.venv-pio` separado; agora reside
-> no único `.venv`. Se o `pio` não for encontrado após a atualização, execute
+> O PlatformIO reside no `.venv` do projeto. Se o `pio` não for encontrado, execute
 > `pip install platformio` no `.venv` ativado (ou volte a executar
-> `tools/install_platformio.ps1`); o antigo `.venv-pio` pode ser apagado.
+> `tools/install_platformio.ps1`).
 
 ## 2.6 Ferramentas do lado do computador e ambiente MuJoCo (gémeo / ponto zero / registos)
 
@@ -239,7 +238,7 @@ Sem placa ligada, `[--] no serial port found` é informativo e não afeta o PASS
 
 - [ ] o terminal está na **raiz do repositório** e o prompt mostra `(.venv)` (verifique com
       `pwd` / `Get-Location`);
-- [ ] `firmware/releases/sr_support_b_ptk_factory.bin` existe e verifica-se
+- [ ] `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` existe e verifica-se
       (`sha256sum -c firmware/releases/SHA256SUMS`);
 - [ ] `python -m esptool version` funciona, ou o Flash Download Tool abre;
 - [ ] a porta série da placa está visível;

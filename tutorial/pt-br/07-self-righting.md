@@ -60,7 +60,7 @@ para Windows estão na [página 03, seção 3.3](./03-build-flash.md).)
 
 - Anexa eventos e resumos de telemetria de 5 segundos a `logs/hw_monitor.log`;
 - Registra `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost`, etc.;
-- Verifica o envelope dos servos (ombro `[-1.85,+1.82]`, cotovelo `±1.55`) e grava `!! VIOLATION`;
+- Verifica automaticamente se os ângulos das juntas saem dos limites e grava `!! VIOLATION`;
 - Enquanto o executor roda, imprime uma trilha a cada 0.2 s:
 
 ```text

@@ -60,8 +60,8 @@ Windows sont sur [page 03, section 3.3](./03-build-flash.md).)
 
 - Ajoute les événements et des résumés de télémétrie toutes les 5 secondes à `logs/hw_monitor.log` ;
 - Enregistre `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost`, etc. ;
-- Vérifie l'enveloppe des servomoteurs (épaule `[-1.85,+1.82]`, coude `±1.55`) et écrit
-  `!! VIOLATION` ;
+- Vérifie automatiquement le dépassement des limites articulaires et écrit `!! VIOLATION` le cas
+  échéant ;
 - Pendant l'exécution, il affiche une trace toutes les 0.2 s :
 
 ```text

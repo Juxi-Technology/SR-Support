@@ -58,10 +58,11 @@ python tools/hw_monitor.py COM27
 primeiro qualquer assistente/monitor série; as ferramentas de série / a transferência do
 UartAssist para Windows estão na [página 03, secção 3.3](./03-build-flash.md).)
 
-- Acrescenta eventos e resumos de telemetria de 5 segundos a `logs/hw_monitor.log`;
+- Lê a porta série em contínuo; a cada 5 segundos resume a telemetria e acrescenta eventos e
+  resumos a `logs/hw_monitor.log`;
 - Regista `getup start`, `executor re-plan`, `standing`, `executor timeout`, `IMU lost`, etc.;
-- Verifica o envelope dos servos (ombro `[-1.85,+1.82]`, cotovelo `±1.55`) e escreve
-  `!! VIOLATION`;
+- Verifica automaticamente os ângulos das juntas e escreve `!! VIOLATION` quando saem dos
+  limites;
 - Enquanto o executor corre, imprime uma linha de traço a cada 0.2 s:
 
 ```text

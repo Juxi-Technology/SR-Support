@@ -52,7 +52,7 @@ python tools/hw_monitor.py COM27
 - 持續讀取串列埠，每 5 秒彙總一次遙測，事件與摘要追加到 `logs/hw_monitor.log`；
 - 自動記錄事件：`getup start`、`executor re-plan`、`standing`、`executor timeout`、
   `IMU lost` 等；
-- 自動檢查舵機越界（肩 `[-1.85,+1.82]`、肘 `±1.55`），越界時寫 `!! VIOLATION`；
+- 自動檢查關節角越界，越界時寫 `!! VIOLATION`；
 - 執行器執行期間每 0.2 s 輸出軌跡：
 
 ```text

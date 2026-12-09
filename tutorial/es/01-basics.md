@@ -30,24 +30,28 @@ SR-Support es un dispositivo auto-enderezante activo de 2 GDL (hombro + codo):
 |---|---|
 | Base | ~88 × 82 mm, 68 mm de alto (placa inferior + soporte del servo de hombro, impresos en 3D) |
 | Brazo | Eje del hombro a 56 mm sobre la base, codo a 40.1 mm sobre el hombro; puntal del antebrazo ~17 cm (tubo de 12 mm) |
-| Masa | ~133 g (tabla de masas del modelo: foot 92.1 / arm1 20.7 / arm2 20.1 g, incluidos ambos servomotores) |
-| Hombro | PTK7452MG; límites manuales `[-1.85, +1.82]` rad (rango articular en simulación `[-1.07, +2.07]`) |
-| Codo | PTK7452MG; límites manuales `[-0.90, +0.70]` rad (mecánico ~±1.55 rad) |
-| Controlador | ESP32-S3-DevKitC-1 (framework Arduino / PlatformIO) |
-| Actitud | IMU de 6 ejes Juxi ICM42670P (dirección I²C 0x23, 100 kHz) |
-| Control de servos | LEDC del ESP32, 50 Hz, 14 bits, ancho de pulso 500–2500 µs |
+| Masa | ~136 g (estimación a partir del modelo v1 con 2× MG90S; prevalece el pesaje real) |
+| Hombro | MG90S; límites manuales y de la política ±1.45 rad (rango articular en simulación `[-1.07, +2.07]`) |
+| Codo | MG90S; límites manuales y de la política ±1.45 rad |
+| Controlador | ESP32-S3 SuperMini (4 MB de flash, USB-C nativo; framework Arduino / PlatformIO) |
+| Actitud | IMU de 6 ejes LSM6DS3 (dirección I²C 0x6A, 100 kHz, WHO_AM_I 0x69) |
+| Control de servos | LEDC del ESP32, 50 Hz, 14 bits, ancho de pulso 600–2400 µs |
 
 ## 1.3 Lista de materiales
 
 | Categoría | Pieza | Cant. | Notas |
 |---|---|---|---|
-| Estructura | Impresión 3D: placa inferior, soporte del servo de hombro, soporte del servo de codo, puntal superior | 1 de cada | PETG o PLA, 15 % de relleno; los brazos de servo son los incluidos con los servomotores |
-| Accionamiento | Servomotor PWM de 180° PTK7452MG | 2 | Engranaje metálico, 25T, ~12.2 g, ~3.4 kg·cm a 6 V |
-| Controlador | ESP32-S3-DevKitC-1 | 1 | USB-C |
-| Sensor | Módulo IMU Juxi ICM42670P | 1 | Alimentación de 3.3 V |
-| Adaptador | Placa adaptadora de servos pasiva | 1 | GPIO → conectores de 3 pines, V+/GND compartidos, sin PCA9685 |
+| Estructura | Impresión 3D: placa inferior, soporte del servo de hombro, soporte del servo de codo, puntal superior | 1 de cada | PETG o PLA, 15 % de relleno; el alojamiento de los servos deja 0.3–0.5 mm de holgura según la forma del MG90S; los brazos de servo son los incluidos con los servomotores |
+| Accionamiento | Micro servomotor PWM de 180° MG90S | 2 | Engranajes metálicos, ~13 g; ~1.8 kg·cm a 4.8 V / 2.2 kg·cm a 6 V |
+| Controlador | ESP32-S3 SuperMini | 1 | 4 MB de flash, pads de borde tipo castellated para montaje SMD, USB-C nativo |
+| Sensor | Módulo IMU de 6 ejes LSM6DS3 | 1 | Alimentación de 3.3 V (VIN a través del LDO integrado en el módulo) |
+| Adaptador | Placa portadora de servos (SuperMini + LSM6DS3 + dos conectores de servo) | 1 | Montaje SMD de pads castellated, zócalos de servo, puente de alimentación JP1; cableado en la [página 04, 4.4](./04-assembly.md) |
 | Cableado | Cable de datos USB-C, cables Dupont, extensiones de servo | varios | — |
-| Alimentación | Fuente para servos 5 V / ≥5 A | 1 | Una fuente de 5 V alimenta el ESP32 y los servos mediante un cable 1 a 2 (masa común); **verificada para las cuatro direcciones de incorporación** |
+| Alimentación | Fuente para servos 5 V / ≥5 A | 1 | Los 5 V alimentan a la vez el pad 5V del SuperMini y el riel de servos (masa común); **verificada en las cuatro direcciones de incorporación** |
+
+> El MG90S tiene engranajes metálicos: un bloqueo rara vez les arranca dientes, pero si se mantiene recalienta el motor. Durante la depuración
+> no lo fuerces contra un tope más de 1 segundo y no lo dejes parado contra el límite mecánico
+> (véase la [página 10](./10-troubleshooting.md)).
 
 ---
 

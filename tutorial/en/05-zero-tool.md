@@ -5,21 +5,21 @@ description: Jog the arm to the visual center with arrow keys and declare it q=0
 
 # 05 Zero-calibration (arrow keys; required for DIY builds)
 
-The servo zeros and the IMU accel zeros are calibrated and baked per unit at the factory, so a
-stock unit needs nothing here. A **DIY build must do this page**: a hand-assembled arm will
-almost never sit exactly at the center. Even if the horn was not mounted exactly at the
-firmware zero, you can fix it here - jog the arm to visually vertical with the arrow keys and
-press `z` to declare the **current** pose q=0. The `z` command does not use the IMU and works
-at any pose or horn index.
+The servo zeros and the IMU accel zeros are calibrated and saved per unit at the factory
+(NVS, kept across power cycles), so a stock unit needs nothing here. A **DIY build must do this
+page**: a hand-assembled arm will almost never sit exactly at the center. Even if the horn was
+not mounted exactly at the firmware zero, you can fix it here - jog the arm to visually vertical
+with the arrow keys and press `z` to declare the **current** pose q=0. The `z` command does not
+use the IMU and works at any pose or horn index.
 
 Come back when: a horn was re-indexed, the arm was disassembled/re-assembled, a servo was
 replaced, the IMU was replaced/re-mounted (recalibrate the accel), or the arm no longer rests at
 the visual center after retracting.
 
 > `z` only shifts the software zero; it does **not** change how the horn index splits the travel
-> (PWM 500-2500 µs). If after zeroing one direction runs out of range (the pulse clamps at
-> 500/2500 µs and the arm cannot reach a required sequence angle), re-index the horn (about
-> 2 teeth on the shoulder) and zero again.
+> (PWM 600–2400 µs). If after zeroing one direction runs out of travel (the servo clamps at
+> 600/2400 µs and the arm cannot reach a required sequence angle), pull the horn and re-index
+> it (about 1-2 teeth on the MG90S), then come back and zero again.
 
 Timing: after the robot is fully assembled and the main firmware is flashed (the DIY path
 runs 03 → 04 → 05).
@@ -57,31 +57,37 @@ corresponding center pulse widths.
 3. Press `z`; the firmware prints:
 
    ```text
-   zero set: shoulder XXXX us, elbow XXXX us (current pose is now q = 0)
+   zero set: shoulder XXXX us, elbow XXXX us (current pose is now q = 0; saved)
    ```
 
 4. Sanity check: press `n` (home), jog a little, home again - the arm must return to the visual
    center you just defined.
 
-## 5.3 Baking (mandatory once satisfied)
+## 5.3 Saving, checking, and resetting
 
-`z` only touches RAM; a reboot restores the old zero. When happy:
+Every change through `z`, `o`, or `p` is written to NVS and loaded again at boot, so the zero
+survives a power cycle and no reflash is needed to keep it. When happy:
 
-1. Write the two pulse values into `config.h`
-   (`SERVO_SHOULDER_CENTER_US` / `SERVO_CENTER_US`);
-2. Shift every waypoint of `EXEC_REF*` and `training/b_line/getup_reference_b39.py` by the same
-   offsets (shoulder/elbow each −Δ rad);
-3. Reflash and re-test all four directions ([page 07](./07-self-righting.md)).
-
-> A mis-press is harmless: zero again to overwrite.
+1. Disconnect power and power up again; the arm must return to the pose you just defined;
+2. Press `k`; the two pulse values must match what `z` printed;
+3. If the zero moved much from the old one (servo swap, horn re-index), shift every waypoint of
+   `EXEC_REF*` and `training/b_line/getup_reference_b39.py` by the same offsets (shoulder/elbow
+   each −Δ rad), reflash, and re-test all four directions ([page 07](./07-self-righting.md)).
+   A trim of a few degrees can skip this;
+4. To drop the stored zero and return to the firmware default, send `q` from a serial monitor.
 
 ## 5.4 Related commands
 
 | Command | Function |
 |---|---|
-| `z` | Current pose becomes q=0 for both joints; prints the new center pulses (RAM only) |
+| `z` | Current pose becomes q=0 for both joints; prints the new center pulses and saves them to NVS |
 | `k` | Read the current center pulses (shoulder/elbow, µs) |
-| `o` / `p` | Shoulder center ±10 µs live trim (reset on reboot) |
+| `o` / `p` | Shoulder center ±10 µs trim, applied and saved to NVS immediately |
+| `q` | Clear the stored centers and return to the firmware defaults (serial monitor, not the tool's quit key) |
+
+> Reflashing the `0x0` factory image clears NVS (centers and IMU bias); redo the zeroing and
+> `c` afterwards. PlatformIO `-t upload` keeps the calibration
+> ([page 03, 3.1](./03-build-flash.md)).
 
 ---
 

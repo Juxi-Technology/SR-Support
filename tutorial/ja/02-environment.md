@@ -16,7 +16,7 @@ description: 作業開始前の準備 - プロジェクトの .venv を作成・
 
 - Windows、Linux、macOS（以下の各コマンドは、必要な箇所では 3 環境すべてについて記載しています）。
 - USB **データ**ケーブル（充電専用ケーブルではボードが認識されません）。
-- ESP32-S3-DevKitC-1（8 MB フラッシュ）。
+- ESP32-S3 SuperMini（4 MB Flash、ネイティブ USB-C）。
 
 ## 2.2 コードとビルド済みファームウェアの入手
 
@@ -33,7 +33,7 @@ description: 作業開始前の準備 - プロジェクトの .venv を作成・
 
   | ファイル | 用途 |
   |---|---|
-  | `sr_support_b_ptk_factory.bin` | メインファームウェア（0x0 に書き込み。組立時のセンター合わせにも使用：ファームウェアのゼロ点まで通電し、`e` は任意） |
+  | `sr_support_b_s3mini_lsm6ds3_factory.bin` | メインファームウェア（0x0 に書き込み。組立時のセンター合わせにも使用：ファームウェアのゼロ点まで通電し、`e` は任意） |
   | `SHA256SUMS` | チェックサム |
 
 ## 2.3 仮想環境（.venv）の作成と有効化
@@ -124,7 +124,7 @@ source .venv/bin/activate
 1. Espressif 公式の「Other Tools」ページを開き、Flash Download Tools をダウンロードします。
    <https://www.espressif.com/en/support/download/other-tools>
 2. 起動し、**ESP32-S3** を選択して、
-   `firmware/releases/sr_support_b_ptk_factory.bin` をアドレス `0x0` に読み込み、ポートを選んで
+   `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` をアドレス `0x0` に読み込み、ポートを選んで
    **START** をクリックします。
 
 > Flash Download Tool は Windows 専用です。Linux/macOS では下記の esptool を使用してください。
@@ -144,7 +144,7 @@ pip install esptool -i https://pypi.tuna.tsinghua.edu.cn/simple
 書き込み（`COM27` はご自身のポート。Linux は `/dev/ttyACM0`、macOS は `/dev/tty.usbmodem*`）：
 
 ```bash
-python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
 ```
 
 接続に失敗する場合はダウンロードモードに入ります：**BOOT** を押したまま **RST** をタップし、**BOOT** を離します。
@@ -168,10 +168,9 @@ Windows では `tools/install_platformio.ps1` を実行することもできま�
 pio --version
 ```
 
-> 古いチュートリアルでは PlatformIO を別の `.venv-pio` にインストールしていましたが、現在は単一の
-> `.venv` に入ります。アップグレード後に `pio` が見つからない場合は、有効化した `.venv` で
-> `pip install platformio` を実行する（または `tools/install_platformio.ps1` を再実行する）と解決します。
-> 古い `.venv-pio` は削除して構いません。
+> PlatformIO はプロジェクトの `.venv` に入ります。`pio` が見つからない場合は、有効化した
+> `.venv` で `pip install platformio` を実行する（または
+> `tools/install_platformio.ps1` を再実行する）と解決します。
 
 ## 2.6 PC 側ツールと MuJoCo 環境（ツイン / ゼロ点校正 / ログ）
 
@@ -212,7 +211,7 @@ python tools/env_check.py
 ## 2.8 チェックリスト
 
 - [ ] ターミナルが**リポジトリのルート**にあり、プロンプトに `(.venv)` が表示されている（`pwd` / `Get-Location` で確認）。
-- [ ] `firmware/releases/sr_support_b_ptk_factory.bin` が存在し、検証が通る（`sha256sum -c firmware/releases/SHA256SUMS`）。
+- [ ] `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` が存在し、検証が通る（`sha256sum -c firmware/releases/SHA256SUMS`）。
 - [ ] `python -m esptool version` が動作する、または Flash Download Tool が起動する。
 - [ ] ボードのシリアルポートが見えている。
 - [ ] （開発者）`pio --version` が動作する。

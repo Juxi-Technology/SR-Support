@@ -12,7 +12,7 @@ description: Scrivi in flash il firmware della linea B di SR-Support dal bin pre
 
 ## 3.1 Scrivere in flash l'immagine precompilata (consigliato per i clienti)
 
-1. Assicurati di avere `firmware/releases/sr_support_b_ptk_factory.bin` (somme di controllo in
+1. Assicurati di avere `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` (somme di controllo in
    `SHA256SUMS` accanto);
 2. entra in modalità download: tieni premuto **BOOT**, premi **RST**, rilascia **BOOT**;
 3. scrivilo in flash (configurazione dello strumento alla [pagina 02, sezione 2.4](./02-environment.md); esegui questi comandi
@@ -21,10 +21,17 @@ description: Scrivi in flash il firmware della linea B di SR-Support dal bin pre
    - riga di comando Windows / Linux / macOS:
 
      ```bash
-     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
      ```
 
 4. al termine premi RST e leggi il log come in 3.3.
+
+> **Scrivere l'immagine completa cancella la calibrazione**: l'immagine di fabbrica a `0x0` è
+> un'immagine continua da 0x0, quindi la partizione NVS (0x9000, centri dei servi + zero
+> dell'IMU) viene sovrascritta con dati vuoti. Dopo l'aggiornamento rifai lo zero
+> ([pagina 05](./05-zero-tool.md)) e la calibrazione `c`
+> ([pagina 06](./06-debug-and-calibrate.md)). `pio run -t upload` (3.2) scrive solo la
+> partizione dell'applicazione e conserva la NVS.
 
 > Per il flash / debug seriale puoi alimentare l'ESP32 da USB e lasciare l'alimentazione 5 V solo
 > ai servomotori (le due opzioni di alimentazione sono nella [pagina 04, sezione 4.4](./04-assembly.md)).
@@ -34,21 +41,21 @@ description: Scrivi in flash il firmware della linea B di SR-Support dal bin pre
 > Flash Download Tool è solo per Windows; altrove usa la riga di comando di esptool.
 
 > La centratura in assemblaggio non richiede una seconda immagine: dopo aver scritto questa,
-> accendi - entrambi i servomotori vanno allo zero del firmware (1681 / 1456 µs) - poi spegni e
+> accendi - entrambi i servomotori vanno allo zero del firmware (1500 / 1500 µs) - poi spegni e
 > monta le squadrette ([pagina 04, sezione 4.2](./04-assembly.md)). Facoltativamente invia `e`
-> per portarli prima al centro elettrico di 1520 µs (equivalente).
+> per portarli prima alla posizione di riferimento fissa di 1520 µs (equivalente).
 
 ## 3.2 Compilare e scrivere in flash da sorgente (sviluppatori)
 
 Ambiente: [pagina 02, sezione 2.5](./02-environment.md). Progetto:
-`firmware/sr_support_b_ptk/` (ambiente `ptk7452`).
+`firmware/sr_support_b_s3mini_lsm6ds3/`.
 
 ```bash
 # Build
-pio run -d firmware/sr_support_b_ptk
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3
 
 # Flash (replace COM27 with your port)
-pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload --upload-port COM27
 ```
 
 > Esegui questi comandi nella cartella `SR-Support` con `.venv` attivata (pagina 02, sezione 2.3);
@@ -56,8 +63,8 @@ pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
 > porta. Chiudi qualsiasi cosa occupi la porta seriale (monitor seriale, `tools/hw_monitor.py`)
 > prima del flash, altrimenti ottieni `could not open port` / `Access is denied`.
 
-Una build riuscita usa circa il 56% di RAM e il 30% di Flash (WiFi + web server inclusi; le
-build precedenti senza WiFi erano circa 7% / 12%).
+Una build riuscita usa circa il 56% di RAM e il 32% di Flash (4 MB di flash, partizione
+`huge_app`).
 
 ## 3.3 Monitor seriale
 
@@ -91,7 +98,9 @@ Dopo aver aperto la porta, se la scheda è appena stata alimentata o hai premuto
 il log di avvio; altrimenti premi RST una volta. Dopo il reset dovresti vedere:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up ... | w ... | q ... | qd ... | run
 ```
@@ -117,8 +126,9 @@ es. `m 0.5 0`.
 | `l` | Log veloce a 50 Hz per 3 s |
 | `k` | Stampa le larghezze d'impulso di centratura di entrambi i servomotori |
 | `o` / `p` | Trim del centro della spalla ±10 µs |
-| `z` | Zero in stile encoder: la posa attuale diventa q=0 per entrambi i giunti; stampa i nuovi impulsi (solo RAM; vedi [pagina 05](./05-zero-tool.md)) |
-| `e` | Centro elettrico (opzionale): entrambi i servomotori a 1520 µs per montare le squadrette al centro elettrico; il modo usuale è accendere fino allo zero del firmware e montare lì (vedi [pagina 04, 4.2](./04-assembly.md)) |
+| `z` | Zero in stile encoder: la posa attuale diventa q=0 per entrambi i giunti; stampa i nuovi impulsi e li salva in NVS (mantenuti al riavvio; vedi [pagina 05](./05-zero-tool.md)) |
+| `q` | Cancella i centri salvati e torna ai valori predefiniti del firmware |
+| `e` | Posizione di riferimento fissa (opzionale): entrambi i servomotori a 1520 µs per montare le squadrette con un impulso fisso; il modo usuale è accendere fino allo zero del firmware e montare lì (vedi [pagina 04, 4.2](./04-assembly.md)) |
 | `d` | Attiva/disattiva il flusso a 50 Hz del gemello (gemello MuJoCo; lo stesso interruttore sulla pagina di stato) |
 | `w` | Attiva/disattiva il WiFi (hotspot + pagina di stato/provisioning, vedi [pagina 08](./08-wifi.md)) |
 | `v` / `b` | Inverti il segno di spalla / gomito |

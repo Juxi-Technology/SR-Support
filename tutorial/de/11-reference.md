@@ -17,7 +17,7 @@ Die Simulation verwendet MuJoCo MJCF (`.xml` + `.stl`-Meshes) und teilt das Desi
 
 Es ist keine URDF enthalten; für die ROS-Nutzung exportieren Sie eine aus dem CAD/den Meshes oben.
 
-## 11.2 Firmware-Parameter (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 Firmware-Parameter (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | Parameter | Wert | Bedeutung |
 |---|---|---|
@@ -37,13 +37,14 @@ Es ist keine URDF enthalten; für die ROS-Nutzung exportieren Sie eine aus dem C
 | `EXEC_MIN_SWITCH_AGE` | 25 | Frühester Tick für eine Umschaltung |
 | `EXEC_MAX_SWITCHES` | 5 | Maximale Umschaltungen pro Lauf |
 | `EXEC_NEUTRAL_MAX` | 120 | Maximale Neutral-Einfahr-Ticks |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | Nullpunkt-Puls der Schulter (Wert der visuellen Mitte, eingebrannt 2026-11; neu nullen gemäß [Seite 05](./05-zero-tool.md)) |
-| `SERVO_CENTER_US` | 1456 | Nullpunkt-Puls des Ellenbogens (dito) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | Manuelle Befehlgrenzen der Schulter |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | Manueller Bereich (der Ausführer nutzt mechanisch ±1,55) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | Nullpunkt-Puls der Schulter (Firmware-Standard; nach der Kalibrierung hat der NVS-Wert Vorrang, maßgeblich ist das Nullen per [Seite 05](./05-zero-tool.md)) |
+| `SERVO_CENTER_US` | 1500 | Nullpunkt-Puls des Ellenbogens (dito) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π (180°-Verfahrweg des MG90S) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | PWM-Ausgangsbegrenzung (50 Hz, 14-Bit-LEDC) |
+| `Q_HALF_RANGE` | 1.45 rad | Gelenkgrenze für die Policy-Ausgabe und manuelle `m`-Befehle (Schulter/Ellenbogen gleich) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | Servorichtung |
-| `IMU_YAW90` | 1 | IMU um 90° gedreht montiert |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3 (WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
+| `IMU_YAW90` | 1 | IMU um 90° gedreht montiert (Koordinatenumrechnung) |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | Lagefilter: Beschleunigungs-Korrekturverstärkung / Vertrauensband |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | Hotspot (`w` schaltet ihn um; beim Booten an) |
 
@@ -56,20 +57,24 @@ Es ist keine URDF enthalten; für die ROS-Nutzung exportieren Sie eine aus dem C
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 Verifizierter Stand und Werksprüfung (2026-11-06)
+> Wegpunkt-Gelenkwinkel jenseits von `±1.45 rad` gibt der Ausführer direkt aus; begrenzt wird
+> letztlich durch die PWM-Grenzen 600–2400 µs. Die Sequenzwerte sind wertgleich mit
+> `training/b_line/getup_reference_b39.py`.
 
-- **Werksprüfung**: Jedes fertige Gerät erhält – pro Gerät definierte und eingebrannte
-  Servo-Nullpunkte ([Seite 05](./05-zero-tool.md)), Gyro- + Beschleunigungs-Nullpunkt-Kalibrierung
-  (NVS) und einen Aufrichtest in vier Richtungen vor dem Versand;
-- Alle vier Richtungen wurden am realen Roboter verifiziert, jeweils als **direktes Aufstehen**
-  (kein Überrollen), etwa 1–6 s; keine Verletzungen der Servo-Grenzwerte;
+## 11.4 Verifizierter Stand und Werksprüfung (2026-12-07)
+
+- **Werksprüfung**: Jedes fertige Gerät erhält vor der Auslieferung – pro Gerät definierte und in
+  NVS gespeicherte Servo-Nullpunkte ([Seite 05](./05-zero-tool.md)), Gyro- +
+  Beschleunigungs-Nullpunkt-Kalibrierung (NVS) und einen Aufrichtest in vier Richtungen;
+- Alle vier Aufrichtrichtungen wurden am realen Roboter bestanden (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
+  jeweils als **direktes Aufstehen** (kein Überrollen), etwa 1–6 s;
 - Endgültiges `roll_neg`-Rezept: direkter Druck über den vollen Verfahrweg + Ellenbogen-Keilpumpen
   ×2, Whip-Slam-Wiederholung als Fallback (das frühere Überroll- + Neuplanungs-Schema ist außer
   Betrieb);
-- Die Lageverarbeitung wurde mit der Beschleunigungs-Bias-Kalibrierung korrigiert (siehe
-  [Seite 06, 6.2](./06-debug-and-calibrate.md)); die Liegeposen stimmen jetzt mit dem realen
-  Roboter überein;
-- `roll_neg` lässt sich im Simulationsmodell mit 1×-Masse weiterhin nicht reproduzieren
+- Die Zustandsmaschine wurde zusätzlich mit der Beschleunigungs-Bias-Kalibrierung korrigiert
+  (siehe [Seite 06, 6.2](./06-debug-and-calibrate.md)); die Liegeposen stimmen jetzt mit dem
+  realen Roboter überein;
+- Im Simulationsmodell mit 1×-Masse lässt sich `roll_neg` weiterhin nicht reproduzieren
   (Armmasse/Reibung weichen ab); das ist eine bekannte Modelllücke – die Hardware-Firmware wird
   auf der Hardware validiert.
 

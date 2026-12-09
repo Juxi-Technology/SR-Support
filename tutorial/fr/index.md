@@ -46,19 +46,19 @@ Ce tutoriel s'adresse à deux publics — choisissez le parcours qui vous corres
 ## Prérequis
 
 - Pièces mécaniques SR-Support (plaque inférieure, support du servomoteur d'épaule, support du servomoteur de coude, entretoise supérieure ; impression et assemblage sur [la page 04](./04-assembly.md)) ;
-- Carte ESP32-S3, IMU Juxi ICM42670P, carte adaptatrice de servomoteur à entraînement direct passif ;
-- 2 servomoteurs PTK7452MG (PWM 180°) ;
+- ESP32-S3 SuperMini (4 Mo de flash) + IMU LSM6DS3 + carte porteuse de servomoteurs ;
+- 2 × MG90S (micro servomoteurs PWM 180°) ;
 - Une alimentation de servomoteurs (5 V / ≥5 A) et un câble de données USB-C ;
-- Un ordinateur avec l'environnement de [la page 02](./02-environment.md).
+- Un ordinateur avec PlatformIO et les outils côté ordinateur installés selon [la page 02](./02-environment.md).
 
-## État vérifié (2026-11-06)
+## État vérifié (2026-12-07)
 
-Les quatre directions de chute ont été vérifiées sur le robot réel, chacune sous la forme d'un
-**redressement direct** (sans culbute nécessaire), en 1 à 6 s environ ; aucune violation
-d'enveloppe de servomoteur n'a été enregistrée. Le kit fournit également un outil de calibration du
-point zéro aux flèches ([page 05](./05-zero-tool.md)), une page d'état WiFi avec provisionnement
-sur le réseau domestique ([page 08](./08-wifi.md)), et la simulation MuJoCo
-avec son jumeau en direct sans fil ([page 09](./09-mujoco.md)).
+Le cycle chute → redressement a réussi sur le robot réel dans les quatre directions
+(SuperMini + LSM6DS3 + MG90S), chaque fois sous la forme d'un **redressement
+direct** (sans culbute). La calibration du point zéro aux flèches avec persistance en NVS hors
+tension ([page 05](./05-zero-tool.md)), la page d'état WiFi avec provisionnement sur le réseau
+domestique ([page 08](./08-wifi.md)) et le jumeau en direct de la simulation MuJoCo
+([page 09](./09-mujoco.md)) ont tous été vérifiés sur le robot réel.
 
 ## Sécurité
 

@@ -11,7 +11,7 @@ description: 사전 빌드 bin(Flash Download Tool / esptool) 또는 PlatformIO 
 
 ## 3.1 사전 빌드 이미지 플래싱 (고객 권장)
 
-1. `firmware/releases/sr_support_b_ptk_factory.bin`이 있는지 확인하세요(체크섬은 같은 위치의
+1. `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin`이 있는지 확인하세요(체크섬은 같은 위치의
    `SHA256SUMS`에 있음);
 2. 다운로드 모드로 진입하세요: **BOOT**을 누른 채 **RST**를 짧게 누르고 **BOOT**을 놓으세요;
 3. 플래싱하세요(도구 설정은 [02 페이지 2.4절](./02-environment.md); 명령은 `.venv`를
@@ -20,10 +20,16 @@ description: 사전 빌드 bin(Flash Download Tool / esptool) 또는 PlatformIO 
    - Windows / Linux / macOS 명령줄:
 
      ```bash
-     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
      ```
 
 4. 완료되면 RST를 누르고 3.3절처럼 로그를 확인하세요.
+
+> **전체 이미지를 쓰면 보정값이 지워집니다**: `0x0` 팩토리 이미지는 0x0부터 이어지는 연속
+> 이미지라 NVS 파티션(0x9000, 서보 중위 + IMU 영점)이 빈 데이터로 덮어써집니다. 업데이트
+> 후에는 영점([05페이지](./05-zero-tool.md))과 `c` 보정
+> ([06페이지](./06-debug-and-calibrate.md))을 다시 하세요. `pio run -t upload`(3.2)는
+> 애플리케이션 파티션만 쓰므로 NVS가 유지됩니다.
 
 > 플래싱/시리얼 디버깅 시에는 ESP32를 USB로 전원을 공급하고 5 V 전원은 서보에만
 > 연결해도 됩니다(두 가지 전원 옵션은 [04 페이지 4.4절](./04-assembly.md) 참조).
@@ -33,21 +39,21 @@ description: 사전 빌드 bin(Flash Download Tool / esptool) 또는 PlatformIO 
 > Flash Download Tool은 Windows 전용이므로 다른 OS에서는 esptool 명령줄을 사용하세요.
 
 > 조립 센터링에는 별도의 이미지가 필요 없습니다: 이 이미지를 플래싱한 뒤 전원을 켜면
-> 두 서보가 펌웨어 영점(1681 / 1456 µs)으로 구동됩니다 - 그런 다음 전원을 끄고 서보 혼을
+> 두 서보가 펌웨어 영점(1500 / 1500 µs)으로 구동됩니다 - 그런 다음 전원을 끄고 서보 혼을
 > 장착하세요([04 페이지 4.2절](./04-assembly.md)). 선택적으로 `e`를 보내 먼저 1520 µs
 > 전기적 중심에 두어도 됩니다(동등함).
 
 ## 3.2 소스에서 빌드 및 플래싱 (개발자)
 
 환경: [02 페이지 2.5절](./02-environment.md). 프로젝트:
-`firmware/sr_support_b_ptk/`(환경 `ptk7452`).
+`firmware/sr_support_b_s3mini_lsm6ds3/`.
 
 ```bash
 # Build
-pio run -d firmware/sr_support_b_ptk
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3
 
 # Flash (replace COM27 with your port)
-pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload --upload-port COM27
 ```
 
 > `.venv`를 활성화한 상태에서 `SR-Support` 폴더에서 실행하세요(02 페이지 2.3절); 세
@@ -55,8 +61,7 @@ pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
 > 시리얼 포트를 점유한 것(시리얼 모니터, `tools/hw_monitor.py`)을 닫으세요. 그렇지 않으면
 > `could not open port` / `Access is denied`가 발생합니다.
 
-성공적인 빌드는 RAM 약 56%, 플래시 약 30%를 사용합니다(WiFi + 웹 서버 포함; WiFi가 없던
-이전 빌드는 약 7% / 12%였습니다).
+빌드 성공 시 리소스 사용량은 대략 RAM 56%, Flash 32%입니다(4 MB Flash, `huge_app` 파티션).
 
 ## 3.3 시리얼 모니터
 
@@ -89,7 +94,9 @@ pio device monitor --rts 0 --dtr 0 -b 115200 -p COM27
 그렇지 않으면 RST를 한 번 누르세요. 리셋 후에는 다음이 보여야 합니다:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up ... | w ... | q ... | qd ... | run
 ```
@@ -115,7 +122,8 @@ up ... | w ... | q ... | qd ... | run
 | `l` | 3초 50 Hz 고속 로그 |
 | `k` | 두 서보의 센터 펄스 폭 출력 |
 | `o` / `p` | 숄더 센터 ±10 µs 트림 |
-| `z` | 엔코더식 영점: 현재 자세가 두 관절 모두 q=0이 됨; 새 펄스 폭 출력(RAM에만 적용; [05 페이지](./05-zero-tool.md) 참조) |
+| `z` | 엔코더식 영점: 현재 자세가 두 관절 모두 q=0이 됨; 새 펄스 폭을 출력하고 NVS에 저장(재부팅 후에도 유지; [05 페이지](./05-zero-tool.md) 참조) |
+| `q` | 저장된 두 축 중위를 지우고 펌웨어 기본값으로 복원 |
 | `e` | 전기적 중심(선택 사항): 서보 혼을 전기적 중심에 장착하기 위해 두 서보를 1520 µs로 이동; 일반적인 방법은 펌웨어 영점으로 전원을 켜고 그 위치에 장착하는 것([04 페이지 4.2절](./04-assembly.md) 참조) |
 | `d` | 50 Hz 트윈 스트림 토글(MuJoCo 트윈; 상태 페이지의 스위치와 동일) |
 | `w` | WiFi 토글(핫스팟 + 상태 페이지/프로비저닝, [08 페이지](./08-wifi.md) 참조) |

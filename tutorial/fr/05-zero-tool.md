@@ -18,9 +18,9 @@ servomoteur a été remplacé, l'IMU a été remplacée/remontée (recalibrez l'
 bras ne repose plus au centre visuel après la rétraction.
 
 > `z` ne décale que le zéro logiciel ; il ne change **pas** la façon dont l'index du palonnier
-> répartit la course (PWM 500-2500 µs). Si après la mise à zéro une direction sort de plage
-> (l'impulsion sature à 500/2500 µs et le bras ne peut pas atteindre un angle de séquence
-> requis), ré-indexez le palonnier (environ 2 dents sur l'épaule) et refaites la mise à zéro.
+> répartit la course (PWM 600–2400 µs). Si après la mise à zéro une direction manque de course
+> (l'impulsion sature à 600/2400 µs et le bras ne peut pas atteindre un angle de séquence
+> requis), ré-indexez le palonnier (environ 1–2 dents sur un MG90S) et refaites la mise à zéro.
 
 Chronologie : une fois le robot complètement assemblé et le firmware principal flashé (le
 parcours DIY suit 03 → 04 → 05).
@@ -59,31 +59,41 @@ q=0 et affiche les largeurs d'impulsion de centre correspondantes.
 3. Appuyez sur `z` ; le firmware affiche :
 
    ```text
-   zero set: shoulder XXXX us, elbow XXXX us (current pose is now q = 0)
+   zero set: shoulder XXXX us, elbow XXXX us (current pose is now q = 0; saved)
    ```
 
 4. Contrôle de cohérence : appuyez sur `n` (position de repos), déplacez un peu, revenez au
    repos - le bras doit revenir au centre visuel que vous venez de définir.
 
-## 5.3 Intégration définitive (obligatoire une fois satisfait)
+## 5.3 Enregistrement, vérification et réinitialisation
 
-`z` ne touche que la RAM ; un redémarrage restaure l'ancien zéro. Quand tout vous convient :
+Chaque modification via `z`, `o` ou `p` est écrite en NVS et rechargée au démarrage. Le zéro
+survit donc à une coupure d'alimentation, sans reflashage pour le conserver. Quand tout vous
+convient :
 
-1. Écrivez les deux valeurs d'impulsion dans `config.h`
-   (`SERVO_SHOULDER_CENTER_US` / `SERVO_CENTER_US`) ;
-2. Décalez chaque point de passage de `EXEC_REF*` et de `training/b_line/getup_reference_b39.py`
-   des mêmes offsets (épaule/coude chacun −Δ rad) ;
-3. Reflashez et retestez les quatre directions ([page 07](./07-self-righting.md)).
-
-> Une fausse manipulation est sans conséquence : refaites la mise à zéro pour l'écraser.
+1. Coupez l'alimentation puis rallumez ; le bras doit revenir à la pose que vous venez de
+   définir ;
+2. Appuyez sur `k` ; les deux valeurs d'impulsion doivent correspondre à ce que `z` a affiché ;
+3. Si le zéro a beaucoup bougé par rapport à l'ancien (changement de servomoteur, ré-indexation
+   du palonnier), décalez chaque point de passage de `EXEC_REF*` et de
+   `training/b_line/getup_reference_b39.py` des mêmes offsets (épaule/coude chacun −Δ rad),
+   reflashez et retestez les quatre directions ([page 07](./07-self-righting.md)). Un ajustement
+   de quelques degrés peut sauter cette étape ;
+4. Pour abandonner le zéro enregistré et revenir à la valeur par défaut du firmware, envoyez `q`
+   depuis un moniteur série.
 
 ## 5.4 Commandes associées
 
 | Commande | Fonction |
 |---|---|
-| `z` | La pose actuelle devient q=0 pour les deux articulations ; affiche les nouvelles impulsions de centre (RAM seulement) |
+| `z` | La pose actuelle devient q=0 pour les deux articulations ; affiche les nouvelles impulsions de centre et les enregistre en NVS |
 | `k` | Lire les impulsions de centre actuelles (épaule/coude, µs) |
-| `o` / `p` | Ajustement fin en direct du centre d'épaule ±10 µs (réinitialisé au redémarrage) |
+| `o` / `p` | Ajustement fin du centre d'épaule ±10 µs, appliqué et enregistré en NVS immédiatement |
+| `q` | Effacer les centres enregistrés et revenir aux valeurs par défaut du firmware (moniteur série, pas la touche de sortie de l'outil) |
+
+> Reflasher l'image d'usine à `0x0` efface la NVS (centres et zéro IMU) ; refaites ensuite le
+> zéro et `c`. `pio run -t upload` conserve la calibration
+> ([page 03, 3.1](./03-build-flash.md)).
 
 ---
 

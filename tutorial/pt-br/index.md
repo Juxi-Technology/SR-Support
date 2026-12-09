@@ -20,7 +20,7 @@ leitura que cobre o caminho completo, do zero a uma montagem verificada.
 | 01 | [Fundamentos](./01-basics.md) | Princípio de funcionamento, especificações, BOM | leia primeiro |
 | 02 | [Configuração do ambiente](./02-environment.md) | Criar/ativar `.venv`, firmware pré-compilado + ferramentas de gravação (Flash Download Tool / esptool), ferramentas do lado do computador e ambiente MuJoCo, PlatformIO opcional, porta serial | **faça isto primeiro** |
 | 03 | [Gravar o firmware principal](./03-build-flash.md) | Binário pré-compilado (recomendado para clientes) ou build a partir do código-fonte com PlatformIO, comandos seriais, comportamento de inicialização | dispensável para unidades prontas |
-| 04 | [Montagem: imprimir, montar e ligar](./04-assembly.md) | Peças impressas, índice do horn, tabela de fiação, montagem da IMU | dispensável para unidades prontas |
+| 04 | [Montagem: imprimir, montar e ligar](./04-assembly.md) | Peças impressas, posição dos dentes e centro do horn, tabela de fiação, montagem da IMU | dispensável para unidades prontas |
 | 05 | [Calibração de zero](./05-zero-tool.md) | Movimentação com as teclas de seta + zeragem com `z` (após reindexação/remontagem) | **obrigatório para builds DIY**; dispensável para unidades prontas |
 | 06 | [Depuração e calibração](./06-debug-and-calibrate.md) | Verificação e calibração do robô completo: telemetria, IMU, servos, verificação de centralização, quatro poses deitadas, condição de queda | |
 | 07 | [Uso e monitoramento do auto-endireitamento](./07-self-righting.md) | Quatro direções de queda, movimento esperado, monitoramento e logs | |
@@ -45,19 +45,19 @@ Este tutorial atende a dois públicos — escolha o caminho que corresponde ao s
 ## Pré-requisitos
 
 - Peças mecânicas do SR-Support (placa inferior, suporte do servo do ombro, suporte do servo do cotovelo, travessa superior; impressão e montagem na [página 04](./04-assembly.md));
-- Placa ESP32-S3, IMU Juxi ICM42670P, placa adaptadora de servo de acionamento direto passiva;
-- 2× servos PTK7452MG (PWM de 180°);
+- ESP32-S3 SuperMini (4 MB de flash) + IMU LSM6DS3 + placa carreadora de servos;
+- 2× MG90S (servos micro PWM de 180°);
 - Uma fonte de alimentação para os servos (5 V / ≥5 A) e um cabo de dados USB-C;
-- Um computador com o ambiente da [página 02](./02-environment.md).
+- Um computador com o PlatformIO e as ferramentas do lado do computador instalados conforme a [página 02](./02-environment.md).
 
-## Status verificado (2026-11-06)
+## Status verificado (2026-12-07)
 
-As quatro direções de queda foram verificadas no robô real, cada uma como **endireitamento
-direto** (sem necessidade de rolar), levando cerca de 1–6 s; nenhuma violação do envelope dos
-servos foi registrada. O kit também inclui uma ferramenta de calibração de zero com teclas de
-seta ([página 05](./05-zero-tool.md)), uma página de status WiFi com provisionamento para a
-rede doméstica ([página 08](./08-wifi.md)) e a simulação MuJoCo com seu gêmeo ao vivo sem fio
-([página 09](./09-mujoco.md)).
+As quatro direções de queda—endireitamento foram verificadas no robô real
+(SuperMini + LSM6DS3 + MG90S), todas como **endireitamento direto** (sem necessidade de rolar). A
+calibração de zero com teclas de seta e a persistência na NVS ([página 05](./05-zero-tool.md)), a
+página de status WiFi com provisionamento para a rede doméstica ([página 08](./08-wifi.md)) e o
+gêmeo ao vivo da simulação MuJoCo ([página 09](./09-mujoco.md)) também já foram verificados no
+hardware real.
 
 ## Segurança
 

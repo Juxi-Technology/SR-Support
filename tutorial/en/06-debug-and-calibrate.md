@@ -12,10 +12,9 @@ description: Telemetry format, IMU and servo checks, gyro+accel calibration, cen
 This is the **whole-robot functional check and calibration** after assembly, flashing and
 zeroing; work through it in order before using the robot.
 
-> **Power while debugging**: USB carries serial data only. `c` needs just the IMU (the
-> servos may stay unpowered); `t` / `z` / `e` need the 5 V servo rail on. If you do not want
-> the ESP32 fed from two sources, unplug the 5 V branch to the ESP32, power it from USB alone
-> and let the 5 V supply feed only the servos - a normal setup, see
+> **Power while debugging**: USB carries serial data only. `c` calibration needs just the IMU
+> (the servos may stay unpowered); `t` / `z` / `e` need the 5 V servo rail powered (J1
+> connected). Flashing, serial monitoring and `c` calibration can run on USB alone - details on
 > [page 04, section 4.4](./04-assembly.md).
 
 ## 6.1 Open the serial port and read telemetry
@@ -34,7 +33,9 @@ boot log first; if there is no boot log, press RST once. Then one telemetry line
 250 ms:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up -0.01 +0.02 +1.00 | w  0.0  0.0  0.0 | q +0.00 +0.00 | qd  0.0  0.0 | run
 ```
@@ -105,8 +106,8 @@ prints the up/gyro ranges and the tilt range, which reveals a stuck or mis-orien
 
 Procedure (servo power is not required):
 
-1. First do the mechanical orientation check on [page 04, section 4.5](./04-assembly.md)
-   (shoulder shaft toward IMU −Y, elbow shaft toward IMU +X);
+1. First do the orientation self-check on [page 04, section 4.5](./04-assembly.md) (upright
+   `up≈(0,0,1)`; the four lying poses match the table in 6.5);
 2. Stand the robot upright on a LEVEL table, hands off, cables not pulling;
 3. Type `c` and press Enter in the serial monitor or the `hw_watch` `cmd>`:
 
@@ -146,19 +147,20 @@ Verification:
 
 | Check | Method | Expected |
 |---|---|---|
-| Centers | `k` | `centers: shoulder 1681 us, elbow 1456 us` (visual-center values baked 2026-11; re-zero per [page 05](./05-zero-tool.md)) |
+| Centers | `k` | `centers: shoulder 1500 us, elbow 1500 us` (firmware defaults; after calibration the NVS-saved values apply, see [page 05](./05-zero-tool.md)) |
 | Shoulder trim | `o` / `p` (±10 µs) | Arm vertical at `q=0` |
 | Direction | `m 0.5 0` / `m 0 0.5` | Shoulder + → big arm toward −Y; elbow + → forearm toward +X |
 | Sign flip | `v` (shoulder) / `b` (elbow) | Only if a direction is reversed |
 | Self-test | `t` | Small motion on both joints, then center |
 | Neutral | `m 0 0` or `r` | Arm vertical |
 
-Joint limits:
+Joint limits (firmware):
 
-- Shoulder manual commands `[-1.85, +1.82]` rad; elbow mechanical `±1.55` rad (reachable by the
-  executor);
-- Manual `m` commands clamp the elbow to `[-0.90, +0.70]` rad;
-- PWM output 500–2500 µs at 50 Hz.
+- Shoulder and elbow: manual `m` commands and the policy output clamp to `±1.45` rad
+  (`Q_HALF_RANGE`);
+- The get-up executor's internal waypoints can reach larger angles; the PWM output clamp at
+  600–2400 µs cuts them off;
+- PWM output range 600–2400 µs at 50 Hz (14-bit LEDC).
 
 Type these one by one into the **send box** of the serial monitor/assistant (Enter after each):
 
@@ -175,11 +177,11 @@ Wrong direction: flip with `v` / `b`, or re-mount the horn.
 
 ## 6.4 Center check
 
-Baked at the factory (shoulder 1681 µs / elbow 1456 µs) - **skippable for a stock unit**. In a
-DIY build this was already done with the [page 05 zero-calibration](./05-zero-tool.md) and the
-values baked into `config.h` (reflash if they changed); here just run `k` to confirm the
-centers match the baked values. Return to page 05 only after re-indexing a horn, re-assembly,
-or if the arm no longer rests at the visual center.
+Calibrated at the factory (firmware defaults 1500 / 1500 µs; trust the `k` reading) -
+**skippable for a stock unit**. In a DIY build this was already done with the
+[page 05 zero-calibration](./05-zero-tool.md), which stores the centers in NVS; here just run
+`k` to confirm the centers match the values page 05 printed. Return to page 05 only after
+re-indexing a horn, re-assembly, or if the arm no longer rests at the visual center.
 
 ## 6.5 Four lying poses and the fall gate
 
@@ -207,8 +209,11 @@ serial log must show `getup start pose=<matching pose>`.
 
 - [ ] `c` prints `accel bias ... (saved)`;
 - [ ] `t` shows correct directions on both joints;
-- [ ] `k` matches the baked centers (or you re-zeroed per page 05 and baked it);
+- [ ] `k` centers match the NVS-saved values (or you re-zeroed per page 05 and saved);
 - [ ] all four lying poses trigger `getup start`.
+
+> A full `0x0` factory-image flash clears NVS, so redo `c` as well
+> (see [page 03, 3.1](./03-build-flash.md)).
 
 ---
 

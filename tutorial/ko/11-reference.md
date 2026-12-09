@@ -7,7 +7,7 @@ description: 레퍼런스 모델 파일(MuJoCo XML / STL), 펌웨어 파라미�
 
 ## 11.1 레퍼런스 모델 파일
 
-시뮬레이션은 하드웨어 자체의 설계를 공유하는 MuJoCo MJCF(`.xml` + `.stl` 메시)를
+시뮬레이션은 실기와 같은 소스(자체 개발 v1 설계)인 MuJoCo MJCF(`.xml` + `.stl` 메시)를
 사용합니다:
 
 | 파일 | 설명 |
@@ -18,7 +18,7 @@ description: 레퍼런스 모델 파일(MuJoCo XML / STL), 펌웨어 파라미�
 
 URDF는 포함되어 있지 않습니다; ROS에서 사용하려면 위의 CAD/메시에서 내보내세요.
 
-## 11.2 펌웨어 파라미터 (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 펌웨어 파라미터 (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | 파라미터 | 값 | 의미 |
 |---|---|---|
@@ -38,12 +38,13 @@ URDF는 포함되어 있지 않습니다; ROS에서 사용하려면 위의 CAD/�
 | `EXEC_MIN_SWITCH_AGE` | 25 | 전환이 가능한 가장 이른 틱 |
 | `EXEC_MAX_SWITCHES` | 5 | 실행당 최대 전환 횟수 |
 | `EXEC_NEUTRAL_MAX` | 120 | 중립 수축 최대 틱 수 |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | 숄더 영점 펄스(2026-11에 구운 눈으로 확인한 중심 값; [05 페이지](./05-zero-tool.md)에 따라 재영점 조정) |
-| `SERVO_CENTER_US` | 1456 | 엘보 영점 펄스(동일) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | 숄더 수동 명령 제한 |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | 수동 범위(실행기는 기계적 ±1.55 사용) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | 숄더 영점 펄스(펌웨어 기본값; 캘리브레이션 후에는 NVS 값 우선, [05 페이지](./05-zero-tool.md) 영점 조정 기준) |
+| `SERVO_CENTER_US` | 1500 | 엘보 영점 펄스(동일) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π(MG90S 180° 행정) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | PWM 출력 제한(50 Hz, 14비트 LEDC) |
+| `Q_HALF_RANGE` | 1.45 rad | 정책 출력과 `m` 수동 명령의 관절 제한(숄더/엘보 동일) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | 서보 방향 |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3(WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
 | `IMU_YAW90` | 1 | IMU 90° 회전 장착 |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | 자세 필터: 가속도 보정 이득 / 신뢰 대역 |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | 핫스팟(`w`로 토글; 부팅 시 켜짐) |
@@ -57,13 +58,16 @@ URDF는 포함되어 있지 않습니다; ROS에서 사용하려면 위의 CAD/�
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 검증 상태와 공장 검사 (2026-11-06)
+> 웨이포인트 중 `±1.45 rad`를 넘는 관절 각도는 실행기가 그대로 하달하며, 최종적으로 PWM
+> 600–2400 µs 한도에서 잘립니다; 시퀀스 값은 `training/b_line/getup_reference_b39.py`와
+> 값 단위로 동일합니다.
 
-- **공장 검사**: 각 완성품은 출하 전에 - 제품별 서보 영점 정의 및 굽기
-  ([05 페이지](./05-zero-tool.md)), 자이로 + 가속도 영점 캘리브레이션(NVS), 네 방향 기립
-  테스트를 거칩니다;
-- 네 방향 모두 실제 로봇에서 검증되었으며, 각각 **직접 기립**(굴러 넘어감 없음)으로
-  약 1–6초; 서보 엔벨로프 위반 없음;
+## 11.4 검증 상태와 공장 검사 (2026-12-07)
+
+- **공장 검사**: 각 완성품은 출하 전에 - 서보 영점을 [05 페이지](./05-zero-tool.md)에 따라
+  제품별로 잡아 NVS에 기록, IMU 자이로+가속도 영점 캘리브레이션(NVS), 네 방향 기립 테스트를
+  모두 통과합니다;
+- 네 방향 모두 실기 기립에 통과했으며(ESP32-S3 SuperMini + LSM6DS3 + MG90S 2개), 모두 **직접 기립**(굴러 넘어감 불필요)으로 약 1–6초;
 - `roll_neg` 최종 레시피: 전체 가동 범위 직접 누름 + 엘보 웨지 펌프 ×2, 폴백으로 휩-슬램
   재시도(이전의 굴러 넘기기 + 재계획 방식은 폐기됨);
 - 자세 파이프라인은 가속도 바이어스 캘리브레이션으로 수정되었습니다([06 페이지 6.2절](./06-debug-and-calibrate.md) 참조);

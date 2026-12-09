@@ -12,11 +12,11 @@ description: Formato de telemetría, comprobaciones de IMU y servos, calibració
 Esta es la **comprobación funcional y calibración del robot completo** tras el montaje, el
 flasheo y la puesta a cero; recórrela en orden antes de usar el robot.
 
-> **Alimentación durante la depuración**: el USB solo lleva datos serie. `c` necesita únicamente
-> la IMU (los servos pueden estar sin alimentar); `t` / `z` / `e` necesitan el riel de servos de
-> 5 V encendido. Si no quieres que el ESP32 reciba de dos fuentes, desconecta la rama de 5 V al
-> ESP32, aliméntalo solo por USB y deja que la fuente de 5 V alimente únicamente los servos: es
-> una configuración normal, véase la [página 04, sección 4.4](./04-assembly.md).
+> **Alimentación durante la depuración**: el USB solo lleva los datos del puerto serie; la
+> calibración `c` únicamente necesita la IMU (los servos pueden estar sin alimentar); `t` / `z` /
+> `e` necesitan los 5 V de los servos activos (J1 conectado a la fuente de servos). Para flashear,
+> monitorizar el puerto serie y calibrar con `c` basta con el USB; detalles en la
+> [página 04, sección 4.4](./04-assembly.md).
 
 ## 6.1 Abrir el puerto serie y leer la telemetría
 
@@ -34,7 +34,9 @@ de arranque; si no hay registro de arranque, pulsa RST una vez. Después, una l�
 cada 250 ms:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up -0.01 +0.02 +1.00 | w  0.0  0.0  0.0 | q +0.00 +0.00 | qd  0.0  0.0 | run
 ```
@@ -110,9 +112,9 @@ bloqueada o mal orientada.
 
 Procedimiento (no hace falta alimentar los servos):
 
-1. Haz primero la comprobación de orientación mecánica de la
-   [página 04, sección 4.5](./04-assembly.md) (eje del hombro hacia −Y de la IMU, eje del codo
-   hacia +X de la IMU);
+1. Haz primero la autocomprobación de orientación de la
+   [página 04, sección 4.5](./04-assembly.md) (en vertical `up≈(0,0,1)`; las cuatro posturas
+   tumbadas coinciden con la tabla de 6.5);
 2. Coloca el robot en posición vertical sobre una mesa NIVELADA, sin tocarlo y sin cables que
    tiren;
 3. Escribe `c` y pulsa Intro en el monitor serie o en el `cmd>` de `hw_watch`:
@@ -155,19 +157,20 @@ Verificación:
 
 | Comprobación | Método | Esperado |
 |---|---|---|
-| Centros | `k` | `centers: shoulder 1681 us, elbow 1456 us` (valores de centro visual grabados en 2026-11; vuelve a poner a cero según la [página 05](./05-zero-tool.md)) |
+| Centros | `k` | `centers: shoulder 1500 us, elbow 1500 us` (valor por defecto del firmware; tras la calibración es el valor guardado en NVS, véase la [página 05](./05-zero-tool.md)) |
 | Ajuste fino del hombro | `o` / `p` (±10 µs) | Brazo vertical con `q=0` |
 | Dirección | `m 0.5 0` / `m 0 0.5` | Hombro + → brazo grande hacia −Y; codo + → antebrazo hacia +X |
 | Inversión de signo | `v` (hombro) / `b` (codo) | Solo si una dirección está invertida |
 | Autoprueba | `t` | Movimiento pequeño en ambas articulaciones y luego centro |
 | Punto neutro | `m 0 0` o `r` | Brazo vertical |
 
-Límites articulares:
+Límites articulares (firmware):
 
-- Comandos manuales de hombro `[-1.85, +1.82]` rad; codo mecánico `±1.55` rad (alcanzable por
-  el ejecutor);
-- Los comandos manuales `m` recortan el codo a `[-0.90, +0.70]` rad;
-- Salida PWM de 500–2500 µs a 50 Hz.
+- Hombro y codo: los comandos manuales `m` y la salida de la política están limitados a `±1.45`
+  rad (`Q_HALF_RANGE`);
+- Los puntos de paso internos del ejecutor de incorporación pueden llegar a ángulos mayores; el
+  recorte final lo aplica la salida PWM de 600–2400 µs;
+- Rango de salida PWM de 600–2400 µs a 50 Hz (LEDC de 14 bits).
 
 Escríbelos uno a uno en el **cuadro de envío** del monitor/asistente serie (Intro tras cada uno):
 
@@ -184,12 +187,13 @@ Dirección incorrecta: inviértela con `v` / `b`, o vuelve a montar el brazo de 
 
 ## 6.4 Comprobación del centro
 
-Grabado en fábrica (hombro 1681 µs / codo 1456 µs): **opcional para una unidad de fábrica**. En
-un montaje DIY ya se hizo con la [calibración de punto cero de la página 05](./05-zero-tool.md)
-y los valores se grabaron en `config.h` (vuelve a flashear si cambiaron); aquí basta ejecutar
-`k` para confirmar que los centros coinciden con los valores grabados. Vuelve a la página 05
-solo tras reindexar un brazo de servo, remontar, o si el brazo ya no descansa en el centro
-visual.
+Calibrado en fábrica (1500 / 1500 µs por defecto en el firmware; el valor real es el que lee
+`k`): **opcional para una unidad de fábrica**. En el flujo DIY este paso ya debería haberse hecho
+con la [calibración de punto cero de la página 05](./05-zero-tool.md), que guarda el centro
+automáticamente en NVS; aquí basta comprobar con `k` que el centro coincide con el valor impreso
+por la página 05. Solo tras reindexar los dientes del brazo, haber desmontado/remontado el brazo,
+o si el brazo no descansa en el centro vertical tras retraerse, hay que volver a la página 05 para
+poner a cero de nuevo.
 
 ## 6.5 Cuatro posturas tumbadas y la condición de caída
 
@@ -200,7 +204,7 @@ visual.
 | `roll_pos` | `(0, +1, 0)` | La parte superior del cuerpo apunta hacia −Y |
 | `roll_neg` | `(0, -1, 0)` | La parte superior del cuerpo apunta hacia +Y |
 
-Condición de la condición de caída (firmware):
+Condición de caída (firmware):
 
 ```text
 up_z < 0.30 and |ω| < 0.9 rad/s for 25 consecutive ticks (0.5 s)
@@ -219,6 +223,9 @@ Comprobación: coloca el robot en cada una de las cuatro posturas, suelta y mant
 - [ ] `t` muestra direcciones correctas en ambas articulaciones;
 - [ ] `k` coincide con los centros grabados (o volviste a poner a cero según la página 05 y lo grabaste);
 - [ ] las cuatro posturas tumbadas disparan `getup start`.
+
+> Grabar la imagen completa en `0x0` borra la NVS, así que también hay que repetir `c`
+> (véase [página 03, 3.1](./03-build-flash.md)).
 
 ---
 

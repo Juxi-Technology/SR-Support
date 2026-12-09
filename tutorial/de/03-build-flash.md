@@ -12,7 +12,7 @@ description: Die SR-Support-B-Line-Firmware aus der vorgebauten Binärdatei flas
 
 ## 3.1 Vorgebautes Image flashen (für Kunden empfohlen)
 
-1. Stellen Sie sicher, dass Sie `firmware/releases/sr_support_b_ptk_factory.bin` haben
+1. Stellen Sie sicher, dass Sie `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin` haben
    (Prüfsummen in der danebenliegenden `SHA256SUMS`);
 2. Wechseln Sie in den Download-Modus: **BOOT** halten, **RST** antippen, **BOOT** loslassen;
 3. Flashen Sie (Tool-Einrichtung auf [Seite 02, Abschnitt 2.4](./02-environment.md); führen Sie
@@ -21,10 +21,17 @@ description: Die SR-Support-B-Line-Firmware aus der vorgebauten Binärdatei flas
    - Windows / Linux / macOS Kommandozeile:
 
      ```bash
-     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+     python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
      ```
 
 4. Drücken Sie danach RST und lesen Sie das Protokoll wie in 3.3.
+
+> **Das Flashen des Gesamtimages löscht die Kalibrierung**: Das `0x0`-Factory-Image ist ein
+> zusammenhängendes Image ab 0x0; die NVS-Partition (0x9000, Servo-Mitten + IMU-Nullpunkt) wird
+> dabei mit leeren Daten überschrieben. Nach dem Update Nullpunkt
+> ([Seite 05](./05-zero-tool.md)) und `c`-Kalibrierung
+> ([Seite 06](./06-debug-and-calibrate.md)) erneut durchführen. `pio run -t upload` (3.2)
+> schreibt nur die App-Partition und erhält die NVS.
 
 > Zum Flashen / seriellen Debuggen können Sie den ESP32 über USB versorgen und das 5-V-Netzteil
 > nur für die Servos belassen (die beiden Stromversorgungsoptionen stehen in
@@ -36,21 +43,21 @@ description: Die SR-Support-B-Line-Firmware aus der vorgebauten Binärdatei flas
 > esptool-Kommandozeile.
 
 > Die Zentrierung bei der Montage benötigt kein zweites Image: Nach dem Flashen dieses Images
-> schalten Sie ein – beide Servos fahren auf den Firmware-Nullpunkt (1681 / 1456 µs) –, schalten
+> schalten Sie ein – beide Servos fahren auf den Firmware-Nullpunkt (1500 / 1500 µs) –, schalten
 > dann aus und montieren die Servohörner ([Seite 04, Abschnitt 4.2](./04-assembly.md)). Optional
-> senden Sie zuerst `e`, um sie auf die elektrische Mitte von 1520 µs zu bringen (gleichwertig).
+> senden Sie zuerst `e`, um sie auf die feste Referenzpose von 1520 µs zu bringen (gleichwertig).
 
 ## 3.2 Aus dem Quellcode bauen und flashen (Entwickler)
 
 Umgebung: [Seite 02, Abschnitt 2.5](./02-environment.md). Projekt:
-`firmware/sr_support_b_ptk/` (Umgebung `ptk7452`).
+`firmware/sr_support_b_s3mini_lsm6ds3/`.
 
 ```bash
 # Build
-pio run -d firmware/sr_support_b_ptk
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3
 
 # Flash (replace COM27 with your port)
-pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload --upload-port COM27
 ```
 
 > Führen Sie diese im Ordner `SR-Support` mit aktiviertem `.venv` aus (Seite 02, Abschnitt 2.3);
@@ -59,8 +66,7 @@ pio run -d firmware/sr_support_b_ptk -t upload --upload-port COM27
 > `tools/hw_monitor.py`), bevor Sie flashen, sonst erhalten Sie `could not open port` /
 > `Access is denied`.
 
-Ein erfolgreicher Build belegt etwa 56 % RAM und 30 % Flash (WLAN + Webserver enthalten;
-frühere Builds ohne WLAN lagen bei etwa 7 % / 12 %).
+Ein erfolgreicher Build belegt etwa 56 % RAM und 32 % Flash (4 MB Flash, `huge_app`-Partition).
 
 ## 3.3 Serieller Monitor
 
@@ -96,7 +102,9 @@ wurde oder Sie RST gedrückt haben; falls nicht, drücken Sie einmal RST. Nach d
 Folgendes sehen:
 
 ```text
-IMU version 1.1.2
+IMU WHO_AM_I 0x69 (LSM6DS3)
+servo start q: 0.00 0.00 rad
+ready; send g to run
 autorun on: get-up waits for a fall
 up ... | w ... | q ... | qd ... | run
 ```
@@ -122,8 +130,9 @@ Leerzeichen und zwei Werte, z. B. `m 0.5 0`.
 | `l` | 3 s schnelles Protokoll mit 50 Hz |
 | `k` | Mitten-Pulsweiten beider Servos ausgeben |
 | `o` / `p` | Schulter-Mitte um ±10 µs trimmen |
-| `z` | Nullpunkt nach Encoder-Art: die aktuelle Pose wird für beide Gelenke zu q=0; gibt die neuen Pulsweiten aus (nur im RAM; siehe [Seite 05](./05-zero-tool.md)) |
-| `e` | Elektrische Mitte (optional): beide Servos auf 1520 µs, um die Servohörner in der elektrischen Mitte zu montieren; üblich ist, bis zum Firmware-Nullpunkt einzuschalten und dort zu montieren (siehe [Seite 04, 4.2](./04-assembly.md)) |
+| `z` | Nullpunkt nach Encoder-Art: die aktuelle Pose wird für beide Gelenke zu q=0; gibt die neuen Pulsweiten aus und speichert sie in NVS (bleibt nach Neustart; siehe [Seite 05](./05-zero-tool.md)) |
+| `q` | Gespeicherte Mitten löschen und zum Firmware-Standard zurückkehren |
+| `e` | Feste Referenzpose (optional): beide Servos auf 1520 µs, um die Servohörner bei einer festen Pulsweite zu montieren; üblich ist, bis zum Firmware-Nullpunkt einzuschalten und dort zu montieren (siehe [Seite 04, 4.2](./04-assembly.md)) |
 | `d` | Den 50-Hz-Zwilling-Stream umschalten (MuJoCo-Zwilling; derselbe Schalter auf der Statusseite) |
 | `w` | WLAN umschalten (Hotspot + Statusseite/Einrichtung, siehe [Seite 08](./08-wifi.md)) |
 | `v` / `b` | Vorzeichen von Schulter / Ellenbogen umkehren |

@@ -15,7 +15,7 @@ description: 시작하기 전에 - 프로젝트 .venv를 만들고 활성화하�
 
 - Windows, Linux 또는 macOS(아래 각 명령은 해당되는 경우 세 OS 모두에 대해 안내합니다);
 - USB **데이터** 케이블(충전 전용 케이블로는 보드가 인식되지 않습니다);
-- ESP32-S3-DevKitC-1(8 MB 플래시).
+- ESP32-S3 SuperMini(4 MB Flash, 네이티브 USB-C).
 
 ## 2.2 코드와 사전 빌드 펌웨어 받기
 
@@ -33,7 +33,7 @@ description: 시작하기 전에 - 프로젝트 .venv를 만들고 활성화하�
 
   | 파일 | 용도 |
   |---|---|
-  | `sr_support_b_ptk_factory.bin` | 메인 펌웨어(0x0에 플래싱; 조립 시 센터링에도 사용: 전원을 켜면 펌웨어 영점, `e`는 선택 사항) |
+  | `sr_support_b_s3mini_lsm6ds3_factory.bin` | 메인 펌웨어(0x0에 플래싱; 조립 시 센터링에도 사용: 전원을 켜면 펌웨어 영점, `e`는 선택 사항) |
   | `SHA256SUMS` | 체크섬 |
 
 ## 2.3 가상 환경(.venv) 만들기와 활성화
@@ -134,7 +134,7 @@ source .venv/bin/activate
 1. Espressif 공식 "Other Tools" 페이지를 열고 Flash Download Tools를 다운로드하세요:
    <https://www.espressif.com/en/support/download/other-tools>
 2. 실행한 뒤 **ESP32-S3**를 선택하고,
-   `firmware/releases/sr_support_b_ptk_factory.bin`을 주소 `0x0`에 로드하고, 포트를 선택한
+   `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin`을 주소 `0x0`에 로드하고, 포트를 선택한
    뒤 **START**를 클릭하세요.
 
 > Flash Download Tool은 Windows 전용입니다; Linux/macOS에서는 아래 esptool을 사용하세요.
@@ -154,7 +154,7 @@ pip install esptool -i https://pypi.tuna.tsinghua.edu.cn/simple
 플래싱(`COM27`은 본인의 포트; Linux `/dev/ttyACM0`, macOS `/dev/tty.usbmodem*`):
 
 ```bash
-python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_ptk_factory.bin
+python -m esptool --chip esp32s3 -p COM27 -b 460800 write_flash 0x0 firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin
 ```
 
 연결에 실패하면 다운로드 모드로 진입하세요: **BOOT**을 누른 채 **RST**를 짧게 누르고,
@@ -180,10 +180,8 @@ Windows에서는 `tools/install_platformio.ps1`을 실행할 수도 있으며, �
 pio --version
 ```
 
-> 이전 튜토리얼 버전에서는 PlatformIO를 별도의 `.venv-pio`에 설치했지만, 이제는 단일
-> `.venv`에 들어갑니다. 업그레이드 후 `pio`를 찾지 못하면 활성화된 `.venv`에서
-> `pip install platformio`를 실행하세요(또는 `tools/install_platformio.ps1`을 다시 실행);
-> 예전 `.venv-pio`는 삭제해도 됩니다.
+> PlatformIO는 프로젝트의 `.venv`에 설치됩니다. `pio`를 찾지 못하면 활성화된 `.venv`에서
+> `pip install platformio`를 실행하세요(또는 `tools/install_platformio.ps1`을 다시 실행).
 
 ## 2.6 컴퓨터 측 도구와 MuJoCo 환경 (트윈 / 영점 조정 / 로그)
 
@@ -234,7 +232,7 @@ python tools/env_check.py
 
 - [ ] 터미널이 **저장소 루트**에 있고 프롬프트에 `(.venv)`가 표시됨
       (`pwd` / `Get-Location`으로 확인);
-- [ ] `firmware/releases/sr_support_b_ptk_factory.bin`이 존재하고 검증됨
+- [ ] `firmware/releases/sr_support_b_s3mini_lsm6ds3_factory.bin`이 존재하고 검증됨
       (`sha256sum -c firmware/releases/SHA256SUMS`);
 - [ ] `python -m esptool version`이 동작하거나 Flash Download Tool이 열림;
 - [ ] 보드의 시리얼 포트가 보임;

@@ -17,7 +17,7 @@ A simulação usa MuJoCo MJCF (`.xml` + malhas `.stl`), partilhando o próprio d
 
 Não é incluído nenhum URDF; para utilização com ROS, exporte um a partir do CAD/malhas acima.
 
-## 11.2 Parâmetros do firmware (`firmware/sr_support_b_ptk/include/config.h`)
+## 11.2 Parâmetros do firmware (`firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`, `servo_profile.h`)
 
 | Parâmetro | Valor | Significado |
 |---|---|---|
@@ -37,13 +37,14 @@ Não é incluído nenhum URDF; para utilização com ROS, exporte um a partir do
 | `EXEC_MIN_SWITCH_AGE` | 25 | Tick mais cedo para uma mudança |
 | `EXEC_MAX_SWITCHES` | 5 | Máximo de mudanças por execução |
 | `EXEC_NEUTRAL_MAX` | 120 | Máximo de ticks de retração para o neutro |
-| `SERVO_SHOULDER_CENTER_US` | 1681 | Impulso do zero do ombro (valor do centro visual gravado em 2026-11; refaça o ponto zero conforme a [página 05](./05-zero-tool.md)) |
-| `SERVO_CENTER_US` | 1456 | Impulso do zero do cotovelo (idem) |
-| `SERVO_US_PER_RAD` | 636.62 | 2000 µs / π |
-| `Q_SHOULDER_MIN/MAX` | −1.85 / +1.82 rad | Limites dos comandos manuais do ombro |
-| `Q_ELBOW_MIN/MAX` | −0.90 / +0.70 rad | Curso manual (o executor usa ±1.55 mecanicamente) |
+| `SERVO_SHOULDER_CENTER_US` | 1500 | Impulso do zero do ombro (predefinição do firmware; após a calibração prevalece o valor na NVS, definido conforme a [página 05](./05-zero-tool.md)) |
+| `SERVO_CENTER_US` | 1500 | Impulso do zero do cotovelo (idem) |
+| `SERVO_US_PER_RAD` | 572.96 | 1800 µs / π (curso de 180° do MG90S) |
+| `SERVO_MIN_US` / `SERVO_MAX_US` | 600 / 2400 µs | Limite da saída PWM (50 Hz, LEDC de 14 bits) |
+| `Q_HALF_RANGE` | 1.45 rad | Limite das juntas na saída da política e nos comandos manuais `m` (ombro e cotovelo iguais) |
 | `SERVO_SHOULDER_SIGN/ELBOW_SIGN` | −1 / −1 | Direção do servo |
-| `IMU_YAW90` | 1 | IMU montada rodada 90° |
+| `IMU_I2C_ADDR` | 0x6A | LSM6DS3 (WHO_AM_I 0x69), 104 Hz, ±4 g, ±500 dps |
+| `IMU_YAW90` | 1 | Conversão de coordenadas para a IMU montada com desvio de 90° |
 | `MAHONY_KP` / `ACCEL_TRUST_BAND` | 6.0 / 2.5 m/s² | Filtro de atitude: ganho de correção do acelerómetro / banda de confiança |
 | `WIFI_AP_SSID` / `WIFI_AP_PASS` | SR-Support / srsupport | Hotspot (o `w` alterna-o; ativo no arranque) |
 
@@ -56,21 +57,27 @@ Não é incluído nenhum URDF; para utilização com ROS, exporte um a partir do
 | `pitch_pos` | `[-1.32,1.45] → [-0.25,1.45] → retract` |
 | `pitch_neg` | `[-1.32,-1.65] → [-0.25,-1.65] → retract` |
 
-## 11.4 Estado verificado e inspeção de fábrica (2026-11-06)
+> Ângulos das juntas superiores a `±1.45 rad` nos waypoints são enviados diretamente pelo
+> executor e acabam por ser cortados pelo limite da saída PWM de 600–2400 µs; os valores das
+> sequências coincidem ponto por ponto com `training/b_line/getup_reference_b39.py`.
 
-- **Inspeção de fábrica**: cada unidade acabada recebe — zeros dos servos definidos e gravados
-  por unidade ([página 05](./05-zero-tool.md)), calibração do zero do giroscópio + acelerómetro
-  (NVS) e um teste de levantamento nas quatro direções antes do envio;
-- As quatro direções verificadas no robô real, cada uma como um **levantamento direto** (sem
-  rolamento), cerca de 1–6 s; sem violações do envelope dos servos;
+## 11.4 Estado verificado e inspeção de fábrica (2026-12-07)
+
+- **Inspeção de fábrica**: cada unidade acabada passa, antes do envio, por — zeros dos servos
+  definidos unidade a unidade e gravados na NVS conforme a [página 05](./05-zero-tool.md),
+  calibração do zero do giroscópio e do acelerómetro da IMU (NVS) e um teste de levantamento nas
+  quatro direções;
+- O levantamento no robô real passa nas quatro direções (ESP32-S3 SuperMini + LSM6DS3 + 2× MG90S),
+  sempre com **levantamento direto** (sem rolamento), em cerca de 1–6 s;
 - Receita final do `roll_neg`: pressão direta a todo o curso + bombeamentos de cunha do
-  cotovelo ×2, nova tentativa whip-slam como recurso (o esquema anterior de rolamento +
-  replaneamento foi retirado);
-- O pipeline de atitude foi corrigido com a calibração do viés do acelerómetro (ver
-  [página 06, 6.2](./06-debug-and-calibrate.md)); as posturas deitadas agora correspondem ao
-  robô real;
+  cotovelo ×2, com nova tentativa whip-slam em caso de falha (o esquema anterior de «rolar por
+  cima + replaneamento» foi abandonado);
+- A máquina de estados foi ainda corrigida com a calibração do zero do acelerómetro da IMU (ver
+  [página 06, secção 6.2](./06-debug-and-calibrate.md)); as posturas deitadas correspondem agora
+  ao robô real;
 - O `roll_neg` ainda não se reproduz no modelo de simulação com massa 1× (massa/atrito do braço
-  diferem); é uma lacuna conhecida do modelo — o firmware do hardware é validado no hardware.
+  diferem do robô real); é uma diferença conhecida do modelo — o firmware do hardware é
+  validado no hardware.
 
 ## 11.5 Licenciamento
 
