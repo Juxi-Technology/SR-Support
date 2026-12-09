@@ -296,29 +296,61 @@ def run_replay(twin, viewer, path, speed):
     print(f"replay done: {n} state lines")
 
 
-def run_tcp(twin, viewer, spec):
+def run_tcp(twin, viewer, spec, enable=True):
     import socket
+    import urllib.request
     host, _, port = spec.partition(":")
-    sock = socket.create_connection((host, int(port or 3333)), timeout=3.0)
-    sock.settimeout(0.05)
-    print(f"connected {host}:{port or 3333}", flush=True)
+    port = int(port or 3333)
+    # A robot power-cycle clears its twin-stream switch and silently drops
+    # the socket, so re-enable the stream over HTTP on every (re)connect.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    sock = None
     tel = Telemetry()
     buf = ""
     n = 0
-    t_open = 0.0
     last_stats = 0.0
     last_sync = 0.0
+    next_conn = 0.0
     import time as _time
     t0 = _time.time()
     while viewer.is_running():
         now = _time.time()
+        if sock is None:
+            if now >= next_conn:
+                next_conn = now + 1.0
+                try:
+                    sock = socket.create_connection((host, port), timeout=3.0)
+                    sock.settimeout(0.05)
+                    print(f"connected {host}:{port}", flush=True)
+                    if enable:
+                        try:
+                            opener.open(f"http://{host}/twin?on=1",
+                                        timeout=2.0).read()
+                        except OSError:
+                            pass
+                except OSError:
+                    sock = None
+                    print(f"waiting for {host}:{port} ...", flush=True)
+            viewer.sync()
+            last_sync = now
+            _time.sleep(0.05)
+            continue
         try:
             chunk = sock.recv(4096)
         except socket.timeout:
-            chunk = b""
+            chunk = None
         except OSError:
-            print("tcp dropped", flush=True)
-            break
+            print("tcp error; reconnecting", flush=True)
+            sock.close()
+            sock = None
+            chunk = None
+        if chunk == b"":
+            # recv()==b'' is the peer closing (robot reboot): the old code
+            # read it as 'no data' and spun on the dead socket forever,
+            # freezing the window on the last pre-reboot pose.
+            print("tcp closed; reconnecting", flush=True)
+            sock.close()
+            sock = None
         updated = False
         if chunk:
             buf += chunk.decode("utf-8", "replace")
@@ -421,7 +453,7 @@ def main():
         if args.replay:
             run_replay(twin, viewer, args.replay, args.replay_speed)
         elif args.tcp:
-            run_tcp(twin, viewer, args.tcp)
+            run_tcp(twin, viewer, args.tcp, enable=not args.no_enable)
         else:
             run_serial(twin, viewer, args.port, args.baud,
                        enable=not args.no_enable)
