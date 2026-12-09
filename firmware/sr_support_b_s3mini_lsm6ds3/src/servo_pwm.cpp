@@ -4,6 +4,7 @@
 #ifdef ROBOT_PWM
 
 #include <Arduino.h>
+#include <Preferences.h>
 
 #include "servo_backend.h"
 
@@ -21,10 +22,35 @@ const int PINS[2] = {PIN_SERVO_SHOULDER, PIN_SERVO_ELBOW};
 float g_signs[2] = {SERVO_SHOULDER_SIGN, SERVO_ELBOW_SIGN};
 float g_center_us[2] = {SERVO_SHOULDER_CENTER_US, SERVO_CENTER_US};
 
+const char *NVS_NS = "servo";
+const char *NVS_KEY[2] = {"sh_us", "el_us"};
+
 float last_cmd[2] = {0.0f, 0.0f};
 
 float clampf(float x, float lo, float hi) {
     return x < lo ? lo : (x > hi ? hi : x);
+}
+
+void centers_load() {
+    // 'r' re-arms through begin() again; load once so a failed save does
+    // not silently revert the live zero on the next re-arm.
+    static bool loaded = false;
+    if (loaded) return;
+    loaded = true;
+    Preferences p;
+    if (!p.begin(NVS_NS, true)) return;
+    g_center_us[0] = clampf(p.getFloat(NVS_KEY[0], SERVO_SHOULDER_CENTER_US),
+                            400.0f, 2600.0f);
+    g_center_us[1] = clampf(p.getFloat(NVS_KEY[1], SERVO_CENTER_US),
+                            400.0f, 2600.0f);
+    p.end();
+}
+
+void center_save(int i) {
+    Preferences p;
+    if (!p.begin(NVS_NS, false)) return;
+    p.putFloat(NVS_KEY[i], g_center_us[i]);
+    p.end();
 }
 
 void write_q(const float q[2]) {
@@ -45,6 +71,7 @@ void write_q(const float q[2]) {
 }  // namespace
 
 bool begin(float q_init[2]) {
+    centers_load();
     for (int i = 0; i < 2; ++i) {
 #if SR_LEDC_NEW_API
         // Re-arm after an 'r' command: ledcAttach() fails if the pin is
@@ -81,11 +108,24 @@ void set_center_us(int i, float us) {
     if (i >= 0 && i < 2) {
         g_center_us[i] = clampf(us, 400.0f, 2600.0f);
         write_q(last_cmd);
+        center_save(i);
     }
 }
 
 float get_center_us(int i) {
     return (i >= 0 && i < 2) ? g_center_us[i] : 0.0f;
+}
+
+void reset_centers() {
+    g_center_us[0] = SERVO_SHOULDER_CENTER_US;
+    g_center_us[1] = SERVO_CENTER_US;
+    Preferences p;
+    if (p.begin(NVS_NS, false)) {
+        p.remove(NVS_KEY[0]);
+        p.remove(NVS_KEY[1]);
+        p.end();
+    }
+    write_q(last_cmd);
 }
 
 bool read(float q[2], float qd[2]) {

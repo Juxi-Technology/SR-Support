@@ -13,7 +13,7 @@ Arrow keys:
 
 Single keys:
     z               firmware zero: the CURRENT pose becomes q = 0
-                    (both joints; prints the new PWM centers in us)
+                    (both joints; saved to NVS, prints the new centers)
     k               print the firmware PWM centers
     n               neutral (0, 0)
     m               mark the current pose in the session log
@@ -23,10 +23,13 @@ On terminals without raw-key support the tool falls back to typed
 commands (numbers, e 0.1, z, k, n, m, q).
 
 Everything lands in logs/shoulder_range_session.txt. There is no servo
-position feedback: the centers printed by `z` are baked into config.h
-(SERVO_SHOULDER_CENTER_US / SERVO_CENTER_US) and every get-up waypoint
-is shifted by the same offset so the physical poses stay identical.
-Manual-mode software limits mirror config.h (Q_SHOULDER_MIN/MAX).
+position feedback: `z` makes the current pose q = 0 for both joints and
+stores the PWM centers in NVS, so the zero survives a power cycle (the
+robot's own `q` command, not this tool's, clears it). Moving the zero
+also moves every get-up pose, so shift the waypoints by the same offset
+when the change is more than a small trim.
+Manual-mode software limits mirror the new firmware (Q_HALF_RANGE,
++-1.45 rad for both joints).
 """
 from __future__ import annotations
 
@@ -57,7 +60,7 @@ PORT = args.port or default_port()
 if not PORT:
     sys.exit("no serial port found; connect the board or pass --port")
 BAUD = 115200
-Q_MIN, Q_MAX = -1.85, 1.82       # config.h manual clamp
+Q_MIN, Q_MAX = -1.45, 1.45       # Q_HALF_RANGE (new firmware manual clamp)
 STEP = 0.05
 BIG = 0.20
 MOVE_GAP = 0.07                  # s between accepted moves (key repeat)

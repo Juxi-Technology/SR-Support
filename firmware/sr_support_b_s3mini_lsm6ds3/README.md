@@ -1,47 +1,52 @@
-# sr_support_b_s3mini_lsm6ds3 — 新硬件测试固件（SuperMini + LSM6DS3）
+# sr_support_b_s3mini_lsm6ds3 — 新硬件固件（SuperMini + LSM6DS3 + MG90S）
 
 > **完整步骤请按教程 [`../../tutorial/zh-hans/03-build-flash.md`](../../tutorial/zh-hans/03-build-flash.md) 及后续页**。
 
-> **客户直接烧固件**：用 [`../releases/sr_support_b_ptk_factory.bin`](../releases/sr_support_b_ptk_factory.bin)
+> **客户直接烧固件**：用 [`../releases/sr_support_b_s3mini_lsm6ds3_factory.bin`](../releases/sr_support_b_s3mini_lsm6ds3_factory.bin)
 > 烧到 `0x0` 即可，无需 PlatformIO；本 README 其余部分面向开发者。
 
-> **新旧硬件分离**：本目录只服务**新硬件**（ESP32-S3 SuperMini + LSM6DS3）。旧量产固件
-> [`../sr_support_b_ptk/`](../sr_support_b_ptk/)（DevKitC + ICM42670P + PTK）保持原样、继续使用，
-> 新硬件试验不要改它。IMU 层为 LSM6DS3（I2C `0x6A`，WHO_AM_I `0x0F=0x69`，104 Hz / ±4 g / ±500 dps）。
+> **新旧硬件分离**：本目录只服务**新硬件**（ESP32-S3 SuperMini + LSM6DS3 + MG90S），现产配置。
+> 旧硬件固件 [`../sr_support_b_ptk/`](../sr_support_b_ptk/)（DevKitC + ICM42670P + PTK7452MG）
+> 保持原样，仅作应急维护，不要改动。IMU 层为 LSM6DS3（I2C `0x6A`，WHO_AM_I `0x0F=0x69`，
+> 104 Hz / ±4 g / ±500 dps）。
 >
 > **舵机参数独立**：型号相关的中位/方向/行程/脉宽范围全部集中在
-> [`include/servo_profile.h`](include/servo_profile.h)，当前是 PTK7452MG 配置；测试新舵机时
-> 只改这一个文件。SuperMini 硬件配置与转接板见
+> [`include/servo_profile.h`](include/servo_profile.h)，当前是 MG90S 配置。换舵机时只改这一个
+> 文件。SuperMini 硬件配置与载板见
 > [`../../hardware/s3mini-lsm6ds3/`](../../hardware/s3mini-lsm6ds3/)。
 
 > 自 `sr_support_b_ptk` 复制而来，基于 Juxi-Technology/2dof-selfrighting-robot B 线固件（MIT/Apache-2.0）。
 > 来源/许可：[`../../third_party/juxi-2dof/`](../../third_party/juxi-2dof/) · 教程 [`../../tutorial/zh-hans/11-reference.md`](../../tutorial/zh-hans/11-reference.md)  
-> 状态：**已编译并烧录**（PlatformIO 6.2.0 + espressif32 8.0.0 + Arduino core 3.3.12；RAM 7.6%，Flash 13.0%；COM27 烧录 Hash verified）；**IMU `0x6A` bring-up 通过（I2C 扫描 + WHO_AM_I=0x69）**；**SG90 舵机 + 四方向扶正已在实机验证通过（2026-11-27，注意旧模具会压紧舵机）**。首次上电先手扶、空载、低电压。
+> 状态：**已编译、烧录并实机验证**（PlatformIO + espressif32 8.0.0 + Arduino core 3.3.12；
+> RAM 56.2%，Flash 32.4%，4 MB Flash + `huge_app` 分区）；IMU `0x6A` bring-up、MG90S 四方向
+> 扶正、NVS 中位掉电保持均已验证（2026-12-07）。首次上电先手扶、空载、低电压。
 
 ## 1. 硬件假设
 
-- ESP32-S3-DevKitC-1（或兼容板）。
-- 转接板：**无源直连**，ESP32 GPIO → 3-pin 舵机排针；舵机 V+/GND 共用电源轨，排针可级联；**没有 PCA9685 / GPIO 扩展**。
-- 2× PTK7452MG（180° PWM，无位置反馈；v0 只用 2 个，其余备用）。
+- ESP32-S3 SuperMini（4 MB Flash，原生 USB-C，边缘半孔焊盘）。
+- 载板：`hardware/s3mini-lsm6ds3/carrier-board/`（SuperMini + LSM6DS3 座 + J1 电源 +
+  JP1 舵机电源选择 + J2/J3 舵机口）；没有 PCA9685 / GPIO 扩展。
+- 2× MG90S（180° PWM 微舵机，无位置反馈，金属齿）。
 - ST LSM6DS3 6 轴模块（I²C 0x6A、WHO_AM_I 0x69、100 kHz、3.3V；SA0 接 GND、CS 接 3V3）。
-- 舵机电源：**5V/≥5A**（本项目实机，四方向扶正已验证；PTK7452 额定 6V 约 3.4 kg·cm，更高电压仅作余量且只能接舵机电源轨）。
-- ESP32 由同一 5V 电源经一分二供电（或 USB-C）；与舵机电源 **共地**；舵机电源端 1000–2200 µF。
+- 舵机电源：**5V/≥5A**（MG90S 4.8–6 V，四方向扶正已验证）；J1 只接 5 V，更高电压只能经
+  J4 + JP1 2-3 进舵机轨。
+- SuperMini 由 J1 的 5V 网络经 F1 供电；与舵机电源 **共地**；载板 C1 1000 µF。
 
-## 2. 接线（示例，按转接板实际丝印确认）
+## 2. 接线（载板网络；飞线按同名列）
 
 | 器件 | 引脚 | 说明 |
 |---|---|---|
-| IMU SDA | GPIO6 | I²C 100 kHz；转接板 S6 信号脚 |
-| IMU SCL | GPIO7 | I²C 100 kHz；转接板 S7 信号脚 |
-| IMU VCC | ESP32 3V3 | 经转接板 S1 信号脚；**不要接舵机 V+（5V）** |
-| IMU GND | ESP32 GND（直连） | 共地 |
-| 肩舵机信号 | GPIO4 | 转接板 S4，50Hz PWM |
-| 肘舵机信号 | GPIO5 | 转接板 S5，50Hz PWM |
-| LED（可选） | GPIO2 | 状态灯 |
-| 舵机 V+ | 5V/5A 电源 + | **不要接 ESP32 3V3** |
-| 舵机 GND | 电源 − / ESP32 GND | 共地 |
+| IMU SDA | GP6 | 载板 U2 SDA，I²C 100 kHz |
+| IMU SCL | GP7 | 载板 U2 SCL，I²C 100 kHz |
+| IMU VIN | 3V3 | 模块 VIN（板载 LDO）；**CS 接 3V3、SA0 接 GND**（0x6A） |
+| IMU GND | GND | 共地 |
+| 肩舵机信号 | GP4 | 载板 J2 SIG，50 Hz PWM |
+| 肘舵机信号 | GP5 | 载板 J3 SIG，50 Hz PWM |
+| LED（可选） | GP2 | 状态灯 |
+| 舵机 V+ | SERVO_V+（JP1 1-2 = J1 5V；2-3 = J4 外部） | **不要接 ESP32 3V3** |
+| 舵机 GND | GND | 共地 |
 
-> 转接板是级联方式：确认每个排针的 V+/GND/信号顺序一致，避免插反。
+> J2 = 肩、J3 = 肘；舵机插头线序按实物核对。没有载板时按同名网络飞线，连接关系不变。
 
 ## 3. 编译/烧录
 
@@ -51,13 +56,13 @@
 PlatformIO（推荐）：
 
 ```bash
-pio run -d firmware/sr_support_b_ptk -t upload
+pio run -d firmware/sr_support_b_s3mini_lsm6ds3 -t upload
 pio device monitor --rts 0 --dtr 0 -b 115200
 ```
 
 Arduino IDE：
 
-- 打开 `firmware/sr_support_b_ptk/src/main.cpp` 不是有效的 Arduino sketch；本目录是 PlatformIO 结构。  
+- 打开 `firmware/sr_support_b_s3mini_lsm6ds3/src/main.cpp` 不是有效的 Arduino sketch；本目录是 PlatformIO 结构。  
 - 如果必须用 Arduino IDE，新建 sketch，把 `src/*` 和 `include/*` 放到 sketch 目录，确保 `config.h` 在 include 路径；`config.h` 已定义 `ROBOT_PWM`，不需要额外 build flag。
 - LEDC API 已兼容 Arduino-ESP32 2.x/3.x。
 
@@ -74,15 +79,16 @@ Arduino IDE：
 | `1` / `2` | 手动：肩关节 +0.5 / −0.5 rad（保持，便于看方向） |
 | `3` / `4` | 手动：肘关节 +0.5 / −0.5 rad |
 | `0` | 手动：两关节回中位（仍为 manual 保持） |
-| `m q1 q2` | 手动：任意目标角（rad，换行结束），例如 `m 1.55 -1.55` |
+| `m q1 q2` | 手动：任意目标角（rad，换行结束），例如 `m 1.45 -1.45`（超出 ±1.45 会被限幅） |
 | `a` | **脚本自动扶正**：检测到倒地（`up_z<0.5` 持续 0.5 s）后执行实测序列，站起后回中保持；`s` 停止 |
 | `v` / `b` | 运行时翻转肩 / 肘方向符号（校准用，重启恢复默认） |
 | `i` / `j` | 运行时翻转 IMU X / Y 轴符号（之后发 `c` 重新校准陀螺） |
 | `l` | 输出 3 s、50 Hz 快速日志（`F` 行：up/gyro/q/state/原始 IMU）；配合 `tools/hw_log.py` |
 | `d` | **MuJoCo 实时镜像**：开关 50 Hz `T` 流（`T w x y z q1 q2`，姿态四元数 + 指令关节角）；配合 `tools/live_twin.py` |
-| `o` / `p` | 肩关节 PWM 中位微调 ±10 µs（≈±0.9°，运行时，重启恢复）；`k` 读出当前中位 |
-| `z` | **编码器式清零**：手动摆到目测中位后发送，当前姿态即成为两关节 q=0，并打印新中位值（不进 flash，确认后写回 `config.h`） |
-| `e` | **电气中位**：两舵机直接输出 1520 µs（装舵盘前找中位用，与当前零点无关；之后发 `m 0 0` 退出） |
+| `o` / `p` | 肩关节 PWM 中位微调 ±10 µs（≈±0.9°）；自动存 NVS，重启保持；`k` 读出当前中位 |
+| `z` | **编码器式清零**：手动摆到目测中位后发送，当前姿态即成为两关节 q=0，并打印新中位值（**写入 NVS，重启保持**；`q` 清除） |
+| `q` | 清除 NVS 存的两轴中位，恢复 `servo_profile.h` 的出厂默认中位 |
+| `e` | **固定参考位**：两舵机直接输出 1520 µs（装舵盘前找参考位用，与当前零点无关；之后发 `m 0 0` 退出） |
 
 > `1`–`4`/`0`/`m` 进入 manual 模式，50 Hz 按 0.12 rad/步限速；`s`/`r`/`g` 都会退出 manual。
 > IMU 固定 100 Hz 读取；主循环不再无节流读 I²C（否则读取失败、姿态冻结，策略会抖）。
@@ -119,11 +125,12 @@ python tools/live_twin.py --port COM27
 2. 用**方向键**摆臂：`↑`/`↓` = 大臂 ±0.05 rad，`←`/`→` = 小臂 ±0.05 rad（Shift+方向键 = ±0.20），
    摆到目测正中竖直；
 3. 按 `z`：当前姿态成为两关节的 q=0，固件打印新的中位值（肩/肘 µs）；`k` 可随时读取中位；
-4. 把这两个 µs 写回 `config.h`（`SERVO_SHOULDER_CENTER_US` / `SERVO_CENTER_US`），并把
-   `EXEC_REF*` 与 `getup_reference_b39.py` 的全部路点按同样的差值平移，重新烧录；
+4. 中位本身已存 NVS，重启保持。参考路点（`EXEC_REF*` 与 `getup_reference_b39.py`）仍按旧零点
+   编写，零点移动多少就把路点平移多少，然后重新烧录；也可以顺手把 µs 写回 `servo_profile.h`
+   作为出厂默认（`q` 清 NVS 后才生效）；
 5. 复测四个方向。
 
-> `z` 只改内存，重启即恢复；确认好用后必须按第 4 步固化，否则扶正序列的物理姿态会漂移。
+> 要丢弃校准值回到固件默认中位，发 `q`。参考路点的平移不能省，否则扶正序列的物理姿态会随零点漂移。
 
 ### 4.3 WiFi 状态页与无线镜像
 
@@ -160,13 +167,15 @@ python tools/live_twin.py --tcp <Robot IP>:3333
 
 - `include/policy_b.h` 现在是 **v7（SR 慢接口）策略**（`training/b_line/models/ppo_selfrising_sr5/final.zip` 导出，5 维观测、目标增量 0.08 rad/step，10→128→128→2，Tanh），按估算质量 97.4 g、硬舵机模型（kp=50/kv=0.5）训练。
 - 固件内置**站立收臂**：`up_z>0.95` 连续 0.2 s → 目标角以 0.12 rad/20 ms 归零（手臂竖直）并保持；`up_z<0.95` 暂停收臂，`<0.90` 交回策略重试。
-- PTK7452 额定 6V 3.4 kg·cm（本项目 5V 实测可四方向扶正）；实机打印件称重后，用 [`../../training/b_line/`](../../training/b_line/) 重训并重新导出覆盖 `policy_b.h`。**当前版本按估算质量训练，实机成功率会低于仿真。**
-- 观测/动作必须一致：10 维 `[up(3), gyro(3), q(2), qdot(2)]`；目标角 = action × 1.55 rad；每 20ms 最多变化 0.12 rad。
+- MG90S 4.8–6 V、约 1.8–2.2 kg·cm、金属齿；本项目 5 V 实测可四方向扶正，不要停在机械限位。
+  实机打印件称重后，用 [`../../training/b_line/`](../../training/b_line/) 重训并重新导出覆盖
+  `policy_b.h`。**当前版本按估算质量训练，实机成功率会低于仿真。**
+- 观测/动作必须一致：10 维 `[up(3), gyro(3), q(2), qdot(2)]`；目标角 = action × 1.45 rad；每 20ms 最多变化 0.08 rad。
 
 ## 6. 上电顺序（建议）
 
 1. 机器人放桌面，手臂大致竖直，周围 30 cm 无遮挡；手扶底座。
-2. 只接 USB，确认 IMU 版本、陀螺校准、`ready; send g to run`。
+2. 只接 USB，确认 `IMU WHO_AM_I 0x69 (LSM6DS3)`、陀螺校准、`ready; send g to run`。
 3. 舵机上电（5V/5A），确认无异常电流/发热。
 4. 发 `t` 自检，确认两个关节方向；方向反了改 `SERVO_SHOULDER_SIGN`/`SERVO_ELBOW_SIGN` 或重装舵盘。
 5. 手扶机器人摆成倒地姿态，发 `g`；一有异常立即 `x` 或断舵机电源。

@@ -1,11 +1,13 @@
-// Hardware configuration for the B-line (PTK7452MG PWM) build.
-// Target board: ESP32-S3-DevKitC-1, Arduino framework (PlatformIO or Arduino IDE).
+// Hardware configuration for the B-line new-hardware build
+// (ESP32-S3 SuperMini + LSM6DS3 + MG90S PWM).
+// Target board: ESP32-S3 SuperMini on the carrier board
+// (hardware/s3mini-lsm6ds3/carrier-board), Arduino framework (PlatformIO).
 //
-// Adapter board in this project:
-//   - passive pass-through: ESP32 GPIO -> 3-pin servo headers
-//   - shared servo V+/GND rail, cascadable headers
-//   - no PCA9685 / no GPIO expander
-//   => two direct 50 Hz LEDC PWM channels (GPIO4/5 in this example).
+// Carrier board in this project:
+//   - U1 SuperMini soldered by its castellated edge pads
+//   - U2 LSM6DS3 module (I2C), J2/J3 shoulder/elbow servo headers
+//   - J1 5 V power in (via F1), JP1 servo-rail selector, J4 external rail
+//   => two direct 50 Hz LEDC PWM channels (GPIO4/5) and I2C on GP6/GP7.
 #pragma once
 
 // This project is the B-line (PWM) build only. Defining ROBOT_PWM here also
@@ -13,12 +15,11 @@
 #define ROBOT_PWM 1
 
 // ---------------------------------------------------------------- pin mapping
-// Adapter mapping (your board): CH1..CH8 = GPIO4,5,6,7,15,16,17,18.
-// B-line uses CH1/CH2 for the two servos and repurposes CH3/CH4 signal pins
-// for I2C. CH5..CH8 stay unused.
+// Carrier board mapping: shoulder SIG on J2 (GP4), elbow SIG on J3 (GP5),
+// I2C on GP6/GP7, optional LED on GP2.
 //
-// IMPORTANT: the servo header V+ is the 6 V servo rail. Never power the IMU
-// from it. IMU VCC goes to ESP32 3V3; IMU GND can use a CH3/CH4 header GND.
+// IMPORTANT: the servo header V+ is the 5 V servo rail (JP1 selects J1 or J4).
+// Never power the IMU from it. IMU VIN goes to 3V3; IMU GND is common.
 #define PIN_I2C_SDA 6
 #define PIN_I2C_SCL 7
 #define PIN_LED 2

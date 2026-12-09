@@ -367,7 +367,13 @@ static void tel_emit(const char *line) {
             Serial.println("wifi telemetry client connected");
         }
         if (twin_cli && twin_cli.connected()) {
-            twin_cli.write((const uint8_t *)line, strlen(line));
+            // Telemetry is droppable: never let a dead/slow client block the
+            // 50 Hz control loop (a half-open socket used to wedge the loop
+            // in a blocking write until TCP timeout).
+            const size_t len = strlen(line);
+            if (twin_cli.availableForWrite() >= (int)len) {
+                twin_cli.write((const uint8_t *)line, len);
+            }
         }
     }
 #endif
@@ -1173,15 +1179,24 @@ static void handle_serial() {
             // Shoulder PWM zero trim (re-indexed horn): shift 10 us per press.
             float us = servo::get_center_us(0) + ((c == 'o') ? 10.0f : -10.0f);
             servo::set_center_us(0, us);
-            Serial.printf("shoulder center = %.0f us\n", servo::get_center_us(0));
+            Serial.printf("shoulder center = %.0f us (saved)\n", servo::get_center_us(0));
         } else if (c == 'k') {
-            Serial.printf("centers: shoulder %.0f us, elbow %.0f us\n",
+            Serial.printf("centers: shoulder %.0f us, elbow %.0f us "
+                          "(persisted; q resets)\n",
+                          servo::get_center_us(0), servo::get_center_us(1));
+        } else if (c == 'q') {
+            // Drop the stored zero so the profile constants win again;
+            // without this a servo swap or profile edit stays masked by
+            // the old NVS value.
+            servo::reset_centers();
+            Serial.printf("centers reset to profile defaults: shoulder %.0f us, "
+                          "elbow %.0f us (NVS cleared)\n",
                           servo::get_center_us(0), servo::get_center_us(1));
         } else if (c == 'z') {
             // Encoder-style zero: jog the arm to the visual center pose
             // (manual mode), send 'z', and the current pose becomes q = 0
-            // for both joints. The new PWM centers are printed so they can
-            // be baked into config.h (SERVO_*_CENTER_US).
+            // for both joints. The new centers are saved to NVS; the printed
+            // pulses let the reference waypoints be shifted to match.
             if (exec_running) {
                 Serial.println("z: refused while the executor runs; "
                                "send s first");
@@ -1197,7 +1212,7 @@ static void handle_serial() {
                     manual_target[i] = 0.0f;
                 }
                 Serial.printf("zero set: shoulder %.0f us, elbow %.0f us "
-                              "(current pose is now q = 0)\n",
+                              "(current pose is now q = 0; saved)\n",
                               servo::get_center_us(0),
                               servo::get_center_us(1));
             }

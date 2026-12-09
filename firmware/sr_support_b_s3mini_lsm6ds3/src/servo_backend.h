@@ -36,8 +36,14 @@ void get_signs(float out[2]);
 // Runtime zero calibration: PWM microseconds that correspond to q = 0.
 // After re-indexing the shoulder horn (~29 deg) the vertical pose is no
 // longer at SERVO_CENTER_US; the 'o'/'p' serial commands nudge this live.
+// Every change is persisted in NVS, so the calibrated zero survives a
+// power cycle; the profile constants are only the factory default.
 void set_center_us(int i, float us);
 float get_center_us(int i);
+
+// Drop the stored zero and return to SERVO_*_CENTER_US (keys removed from
+// NVS so a later profile edit takes effect).
+void reset_centers();
 
 #ifdef ROBOT_SCS0009
 // Latest voltage/temperature, raw register units; -1 if unavailable.
