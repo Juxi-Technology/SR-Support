@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Carrier board schematic: SuperMini + LSM6DS3 + 5 V power + 2x PTK servo.
+"""Carrier board schematic: SuperMini + LSM6DS3 + 5 V power + 2x MG90S servo.
 
 Net-label style schematic (equal net names are the same net) rendered to
 PNG + PDF. Run with the system python (matplotlib installed with schemdraw):
@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle
 
 OUT = Path(__file__).resolve().parent
-DATE = "2026-11-12"
+DATE = "2026-12-07"
 
 FS_PIN = 8.0
 FS_NET = 7.5
@@ -190,7 +190,7 @@ def main() -> None:
     # ------------------------------------------------------------ title + notes
     ax.text(0.8, 14.5,
             "SR-Support carrier board  -  ESP32-S3 SuperMini + LSM6DS3 "
-            "+ 2x PTK7452MG", fontsize=13, fontweight="bold", ha="left")
+            "+ 2x MG90S", fontsize=13, fontweight="bold", ha="left")
     ax.text(0.8, 14.1,
             f"Rev A   {DATE}   sheet 1/1   net-label schematic: "
             "equal net names are electrically connected",
