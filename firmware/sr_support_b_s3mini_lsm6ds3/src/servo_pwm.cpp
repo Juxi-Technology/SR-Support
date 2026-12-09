@@ -1,4 +1,4 @@
-// PTK7452MG/PWM servo backend (180 deg, no position feedback).
+// MG90S/PWM servo backend (180 deg, no position feedback).
 #include "config.h"
 
 #ifdef ROBOT_PWM

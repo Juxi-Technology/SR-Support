@@ -1,13 +1,13 @@
-// 2-DOF self-righting robot firmware — B-line (PTK7452MG PWM).
+// 2-DOF self-righting robot firmware — B-line (MG90S PWM).
 //
 // This file is based on the Juxi-Technology/2dof-selfrighting-robot B-line
 // firmware (MIT/Apache-2.0). See third_party/juxi-2dof/ for attribution.
-// Local changes: PTK7452MG notes/config, LEDC core 2.x/3.x compatibility, and
-// an explicit 'x' PWM-release command.
+// Local changes: MG90S profile and NVS-saved zero, LEDC core 2.x/3.x
+// compatibility, WiFi twin forwarding, and an explicit 'x' PWM-release command.
 //
 // Pipeline (50 Hz):
 //   ST LSM6DS3 (I2C 0x6A) -> Mahony filter -> body-frame up + gyro
-//   joint state: commanded angle/rate (PTK7452MG has no position feedback)
+//   joint state: commanded angle/rate (MG90S has no position feedback)
 //   obs = [up(3), gyro(3), q(2), qdot(2)] -> 128x128 tanh MLP
 //   -> rate-limited joint targets -> PWM backend
 //
@@ -26,6 +26,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
+#include <fcntl.h>
 #include "web_page.h"
 #endif
 #include <Preferences.h>
@@ -350,32 +351,41 @@ static void wifi_stop() {
 }
 #endif
 
+#if WIFI_TELEMETRY
+// Accept a pending twin client and forward one line. The write is droppable:
+// never let a dead/slow client block the 50 Hz control loop (a half-open
+// socket used to wedge the loop in a blocking write until TCP timeout).
+static void twin_broadcast(const char *line) {
+    if (!wifi_on) return;
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+    NetworkClient nc = twin_srv.accept();
+#else
+    WiFiClient nc = twin_srv.available();
+#endif
+    if (nc) {
+        twin_cli.stop();
+        twin_cli = nc;
+        twin_cli.setNoDelay(true);
+        // Print::availableForWrite() stays 0 for NetworkClient and an
+        // accepted socket is blocking, so mark it non-blocking directly;
+        // a stalled client then only costs dropped lines, never the loop.
+        int cfd = twin_cli.fd();
+        if (cfd >= 0) {
+            fcntl(cfd, F_SETFL, fcntl(cfd, F_GETFL, 0) | O_NONBLOCK);
+        }
+        Serial.println("wifi telemetry client connected");
+    }
+    if (twin_cli && twin_cli.connected()) {
+        twin_cli.write((const uint8_t *)line, strlen(line));
+    }
+}
+#endif
+
 // One telemetry line: always into the RAM ring, to the wifi client if any.
 static void tel_emit(const char *line) {
     sr_log_puts(line);
 #if WIFI_TELEMETRY
-    if (wifi_on) {
-#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
-        NetworkClient nc = twin_srv.accept();
-#else
-        WiFiClient nc = twin_srv.available();
-#endif
-        if (nc) {
-            twin_cli.stop();
-            twin_cli = nc;
-            twin_cli.setNoDelay(true);
-            Serial.println("wifi telemetry client connected");
-        }
-        if (twin_cli && twin_cli.connected()) {
-            // Telemetry is droppable: never let a dead/slow client block the
-            // 50 Hz control loop (a half-open socket used to wedge the loop
-            // in a blocking write until TCP timeout).
-            const size_t len = strlen(line);
-            if (twin_cli.availableForWrite() >= (int)len) {
-                twin_cli.write((const uint8_t *)line, len);
-            }
-        }
-    }
+    twin_broadcast(line);
 #endif
 }
 
@@ -1281,6 +1291,12 @@ static void fail_blink(const char *msg) {
 // ----------------------------------------------------------------------- main
 void setup() {
     Serial.begin(SERIAL_BAUD);
+#if ARDUINO_USB_CDC_ON_BOOT
+    // USB CDC: an unread console must never stall the 50 Hz loop. The 50 Hz
+    // telemetry lines are droppable; blocking writes here used to drag the
+    // loop to a crawl whenever the board was plugged in but not monitored.
+    Serial.setTxTimeoutMs(0);
+#endif
     pinMode(PIN_LED, OUTPUT);
     delay(200);
 
@@ -1591,10 +1607,16 @@ void loop() {
         last_twin_us = now;
         // MuJoCo live-twin stream: raw IMU-frame attitude quat (w x y z) +
         // commanded joint angles. The PC tool (tools/live_twin.py) applies
-        // the IMU_YAW90 body-frame mapping and drives the sim model.
-        Serial.printf("T %+.3f %+.3f %+.3f %+.3f %+.2f %+.2f\n",
-                      q_att[0], q_att[1], q_att[2], q_att[3],
-                      q_obs[0], q_obs[1]);
+        // the IMU_YAW90 body-frame mapping and drives the sim model. The
+        // line goes to USB serial and to the WiFi twin socket alike.
+        char l[64];
+        snprintf(l, sizeof l, "T %+.3f %+.3f %+.3f %+.3f %+.2f %+.2f\n",
+                 q_att[0], q_att[1], q_att[2], q_att[3],
+                 q_obs[0], q_obs[1]);
+        Serial.print(l);
+#if WIFI_TELEMETRY
+        twin_broadcast(l);
+#endif
     }
 
 #ifdef ROBOT_SCS0009

@@ -1,4 +1,4 @@
-// Servo backend interface: SCS bus servos (feedback) or PTK/PWM (no feedback).
+// Servo backend interface: SCS bus servos (feedback) or PWM servos (no feedback).
 #pragma once
 
 namespace servo {
