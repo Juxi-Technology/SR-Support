@@ -1,11 +1,11 @@
 """Drive both servos to the firmware zero (arm vertical).
 
 Sends the B-line firmware command ``r`` over serial: it re-arms the PWM
-outputs and writes q = 0 on both joints at the baked centers (currently
-shoulder 1681 us / elbow 1456 us), then holds.  For the 1520 us electrical
-center used while installing the horns, flash the bench sketch
-``firmware/servo_center_ptk`` instead.  DTR/RTS are set before opening so the
-ESP32-S3 is not reset.
+outputs and writes q = 0 on both joints at the current centers (the
+``servo_profile.h`` defaults are 1500/1500 us; values saved in NVS override
+them), then holds.  For the fixed 1520 us electrical center used while
+installing the horns, send ``e`` in the serial console instead.  DTR/RTS are
+set before opening so the ESP32-S3 is not reset.
 
 Run with the project venv activated (pyserial is installed there):
   python tools/servo_center.py --port COM27

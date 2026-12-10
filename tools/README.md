@@ -13,7 +13,6 @@
 | [`hw_monitor.py`](hw_monitor.py) | 串口监控：事件记录 + 5 秒遥测摘要 + 舵机越界检查（`logs/hw_monitor.log`） |
 | [`hw_log.py`](hw_log.py) | `l` 快速日志采集（3 s 50 Hz，含原始 IMU） |
 | [`hw_check.py`](hw_check.py) | 快速连通性自检（IMU 状态、串口命令往返） |
-| [`hw_right.py`](hw_right.py) | 手动扶正脚本（按实测序列分段发 `m` 命令） |
 | [`servo_center.py`](servo_center.py) | 舵机回固件 q=0 中位（发 `r`；中位取 NVS 保存值，未标定时用 `servo_profile.h` 默认值） |
 
 ## 2. 仿真与验证

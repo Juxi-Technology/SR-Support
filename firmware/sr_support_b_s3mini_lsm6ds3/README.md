@@ -5,17 +5,16 @@
 > **客户直接烧固件**：用 [`../releases/sr_support_b_s3mini_lsm6ds3_factory.bin`](../releases/sr_support_b_s3mini_lsm6ds3_factory.bin)
 > 烧到 `0x0` 即可，无需 PlatformIO；本 README 其余部分面向开发者。
 
-> **新旧硬件分离**：本目录只服务**新硬件**（ESP32-S3 SuperMini + LSM6DS3 + MG90S），现产配置。
-> 旧硬件固件 [`../sr_support_b_ptk/`](../sr_support_b_ptk/)（DevKitC + ICM42670P + PTK7452MG）
-> 保持原样，仅作应急维护，不要改动。IMU 层为 LSM6DS3（I2C `0x6A`，WHO_AM_I `0x0F=0x69`，
-> 104 Hz / ±4 g / ±500 dps）。
+> **唯一固件**：本目录是现产配置（ESP32-S3 SuperMini + LSM6DS3 + MG90S）的唯一固件；旧硬件
+> （DevKitC + ICM42670P + PTK7452MG）已停产下线，其固件与代码已从仓库移除（可在 git 历史
+> 中查阅）。IMU 层为 LSM6DS3（I2C `0x6A`，WHO_AM_I `0x0F=0x69`，104 Hz / ±4 g / ±500 dps）。
 >
 > **舵机参数独立**：型号相关的中位/方向/行程/脉宽范围全部集中在
 > [`include/servo_profile.h`](include/servo_profile.h)，当前是 MG90S 配置。换舵机时只改这一个
 > 文件。SuperMini 硬件配置与载板见
 > [`../../hardware/s3mini-lsm6ds3/`](../../hardware/s3mini-lsm6ds3/)。
 
-> 自 `sr_support_b_ptk` 复制而来，基于 Juxi-Technology/2dof-selfrighting-robot B 线固件（MIT/Apache-2.0）。
+> 由 B 线固件演进而来，基于 Juxi-Technology/2dof-selfrighting-robot 上游固件（MIT/Apache-2.0）。
 > 来源/许可：[`../../third_party/juxi-2dof/`](../../third_party/juxi-2dof/) · 教程 [`../../tutorial/zh-hans/11-reference.md`](../../tutorial/zh-hans/11-reference.md)  
 > 状态：**已编译、烧录并实机验证**（PlatformIO + espressif32 8.0.0 + Arduino core 3.3.12；
 > RAM 56.2%，Flash 32.4%，4 MB Flash + `huge_app` 分区）；IMU `0x6A` bring-up、MG90S 四方向

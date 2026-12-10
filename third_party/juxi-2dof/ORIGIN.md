@@ -10,18 +10,18 @@
 
 ## 本项目复制的文件
 
-- `firmware/src/main.cpp` → `firmware/sr_support_b_ptk/src/main.cpp`
-- `firmware/src/servo_backend.h` → `firmware/sr_support_b_ptk/src/servo_backend.h`
-- `firmware/src/servo_pwm.cpp` → `firmware/sr_support_b_ptk/src/servo_pwm.cpp`
-- `firmware/include/config.h` → `firmware/sr_support_b_ptk/include/config.h`（重写为 B 线/PTK7452）
-- `firmware/include/policy_ptk7465.h` → `firmware/sr_support_b_ptk/include/policy_b.h`（基线，待重训）
-- `firmware/platformio.ini` → `firmware/sr_support_b_ptk/platformio.ini`（改为单一 ptk7452 环境）
+- `firmware/src/main.cpp` → `firmware/sr_support_b_s3mini_lsm6ds3/src/main.cpp`
+- `firmware/src/servo_backend.h` → `firmware/sr_support_b_s3mini_lsm6ds3/src/servo_backend.h`
+- `firmware/src/servo_pwm.cpp` → `firmware/sr_support_b_s3mini_lsm6ds3/src/servo_pwm.cpp`
+- `firmware/include/config.h` → `firmware/sr_support_b_s3mini_lsm6ds3/include/config.h`（重写为 B 线）
+- `firmware/include/policy_ptk7465.h` → `firmware/sr_support_b_s3mini_lsm6ds3/include/policy_b.h`（基线，待重训）
+- `firmware/platformio.ini` → `firmware/sr_support_b_s3mini_lsm6ds3/platformio.ini`（单一环境）
 - `sim/selfright_env.py`、`sim/train.py`、`sim/evaluate.py`、`sim/export_policy.py`、`sim/pretrain_teachers.py` → `training/b_line/`
 - `sim/robot_ptk7465.xml` → `training/b_line/assets/robot_ptk7452.xml`（改 PTK7452 力矩/质量）
 - `tools/policy_stdin.c` → `training/b_line/policy_stdin.c`
-- `cad/STL/b_*`、`cad/STEP/b_*`、`cad/src/b_*`、`cad/checks/*` → `hardware/juxi_b_line/`
+- `cad/STL/b_*`、`cad/STEP/b_*`、`cad/src/b_*`、`cad/checks/*` → 曾复制到 `hardware/juxi_b_line/`（2026-11 瘦身时移除，不再分发）
 - `LICENSE`、`NOTICE.md`、`LICENSES/MIT.txt`、`LICENSES/Apache-2.0.txt` → `third_party/juxi-2dof/`
-- `LICENSES/CERN-OHL-S-2.0.txt` → `hardware/juxi_b_line/LICENSE-CERN-OHL-S-2.0.txt`
+- `LICENSES/CERN-OHL-S-2.0.txt` → `hardware/v1/LICENSE-CERN-OHL-S-2.0.txt`
 
 ## 本地修改
 

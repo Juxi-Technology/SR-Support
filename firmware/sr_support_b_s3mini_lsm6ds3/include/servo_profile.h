@@ -1,8 +1,7 @@
 // ======================================================== servo profile ====
 // ALL servo-model-specific parameters live in this file. When the servo is
 // changed, edit ONLY this file (pulse range, centers, direction, joint
-// limits); the rest of this firmware -- and the old sr_support_b_ptk build --
-// stay untouched.
+// limits); the rest of this firmware stays untouched.
 //
 // Current profile: MG90S (13 g metal-gear analog micro servo), 3-wire PWM, PHYSICAL stops
 // at about 180 deg of travel. Verified 2026-11-27 on the SuperMini hardware:

@@ -1,18 +1,18 @@
 # S3 Mini + LSM6DS3 新硬件配置（现产配置）
 
-> **状态：新硬件已切换为现产配置（2026-12-07）。** 旧配置 DevKitC-1 + ICM42670P 的固件保留在
-> `firmware/sr_support_b_ptk`，仅作应急维护（旧教程快照仅本地存档）；本目录记录现产电控
-> （SuperMini + LSM6DS3 + MG90S）的引脚、接线与装配注意。
+> **状态：新硬件已切换为现产配置（2026-12-07）。** 旧配置（DevKitC-1 + ICM42670P + PTK7452MG）
+> 已停产下线，其固件与代码已从仓库移除（可在 git 历史中查阅；旧教程快照仅本地存档）；本目录
+> 记录现产电控（SuperMini + LSM6DS3 + MG90S）的引脚、接线与装配注意。
 
 ## 1. 组成与变更
 
-| 部件 | 现配置（继续使用） | 新配置（本目录） |
+| 部件 | 旧配置（已停产） | 现配置（本目录） |
 |---|---|---|
 | 主控 | ESP32-S3-DevKitC-1 | **ESP32-S3 SuperMini**（图一上半，边缘半孔焊盘贴片） |
 | IMU | Juxi ICM42670P（I2C `0x23`） | **LSM6DS3 6 轴模块**（图二） |
 | 舵机 | PTK7452MG ×2（旧硬件） | **MG90S ×2**（180° PWM 微舵机，2026-11-27 实机验证） |
 | 舵机电源 | 5 V / ≥5 A，一分二共地 | 不变 |
-| 固件 | `firmware/sr_support_b_ptk` | `firmware/sr_support_b_s3mini_lsm6ds3`（MG90S profile + NVS 中位） |
+| 固件 | 旧固件（已移除） | `firmware/sr_support_b_s3mini_lsm6ds3`（MG90S profile + NVS 中位） |
 
 3D 打印件与 MuJoCo 模型不含电控板外形，`hardware/v1` 不受影响。
 （图一下半是另一款焊盘版模组，本项目不使用，仅作对照。）

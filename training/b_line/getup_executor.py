@@ -22,7 +22,7 @@ import numpy as np
 
 from .getup_reference_b39 import getup_sequence_for_pose
 
-# Firmware parity (firmware/sr_support_b_ptk/src/main.cpp EXEC_R1_HOLD): a
+# Firmware parity (firmware/sr_support_b_s3mini_lsm6ds3/src/main.cpp EXEC_R1_HOLD): a
 # capped phase holds its target while the body is still down (up_z below
 # HOLD_UP) and advances once it comes up or when the cap expires, so a
 # stalled mechanism hands over to the next one. The executor also exits

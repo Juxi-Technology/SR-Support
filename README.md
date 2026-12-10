@@ -1,14 +1,15 @@
 # SR-Support
 
 低成本主动自扶正装置：任一方向倾倒后，依靠一只 2-DOF 手臂（肩 + 肘）撑地、按压、撬起，
-**四方向直接起身（约 1–6 秒）**。主控 ESP32-S3 SuperMini + LSM6DS3 6 轴 IMU + 2× MG90S
-（180° PWM 微舵机）。
+**多数情况约 3 秒直接起身；偶发越过直立时由姿态重规划兜底完成**。主控 ESP32-S3 SuperMini +
+LSM6DS3 6 轴 IMU + 2× MG90S（180° PWM 微舵机）。
 
-> **当前状态（2026-12）**：新硬件（SuperMini + LSM6DS3 + MG90S）四方向自扶正实机验证通过
-> （参考序列执行器，无需翻滚）；支持 WiFi 状态页/配网/MuJoCo 无线实时镜像；方向键零点
-> 校准（`z`，中位写入 NVS、断电保持）；IMU 陀螺+加速度计零点标定（NVS 持久化）。
-> 成品出厂已组装、标定、测试。旧硬件（DevKitC + ICM42670P + PTK7452MG）固件
-> 保留在 `firmware/sr_support_b_ptk/`，仅作应急维护；旧教程快照仅本地存档，不随仓库发布。
+> **当前状态（2026-12）**：四方向自扶正实机验证通过（参考序列执行器；多数情况直接起身，
+> 偶发翻滚由姿态重规划兜底，2026-12-09 复测 6/6 最终站起）；支持 WiFi 状态页/配网/MuJoCo
+> 无线实时镜像；方向键零点校准（`z`，中位写入 NVS、断电保持）；IMU 陀螺+加速度计零点标定
+> （NVS 持久化）。成品出厂已组装、标定、测试。旧硬件（DevKitC + ICM42670P + PTK7452MG）
+> 已停产下线，其固件与代码已从仓库移除（可在 git 历史中查阅）；旧教程快照仅本地存档，
+> 不随仓库发布。
 
 ## 从这里开始
 
@@ -30,11 +31,7 @@ SR-Support/
 ├─ firmware/
 │  ├─ releases/             # ★ 预编译固件（客户直接烧录，无需 PlatformIO）
 │  ├─ sr_support_b_s3mini_lsm6ds3/  # ★ 当前主固件（SuperMini + LSM6DS3 + MG90S）
-│  ├─ sr_support_b_ptk/     # 旧硬件固件（DevKitC + ICM42670P + PTK，应急保留）
-│  ├─ i2c_scanner/          # IMU 地址诊断
-│  ├─ servo_center_ptk/     # 旧装配找中（主固件 e 命令已替代，保留参考）
-│  ├─ servo_test_ptk/       # 舵机单路测试
-│  └─ imu_module_i2c_test/  # IMU 读取测试
+│  └─ i2c_scanner/          # IMU 地址诊断
 ├─ hardware/v1/             # ★ 当前模型：robot_v1.xml + meshes（STL）
 ├─ hardware/s3mini-lsm6ds3/ # 新硬件引脚、载板与接线
 ├─ training/b_line/         # 仿真/训练/评估/导出（与实机同源模型）

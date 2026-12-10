@@ -1,6 +1,6 @@
 // I2C scanner for the B-line IMU bring-up.
 //
-// Wiring (same as firmware/sr_support_b_ptk/include/config.h):
+// Wiring (same as firmware/sr_support_b_s3mini_lsm6ds3/include/config.h):
 //   IMU VCC -> ESP32 3V3
 //   IMU GND -> CH3/CH4 GND or ESP32 GND
 //   IMU SDA -> CH3 signal (GPIO6)

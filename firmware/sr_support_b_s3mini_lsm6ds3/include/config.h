@@ -65,7 +65,7 @@
 // --------------------------------------------------------- servo profile ====
 // All servo-model parameters (pulse range, centers, direction, joint limits)
 // live in servo_profile.h. When testing another servo, edit that file only;
-// nothing else in this build -- or in the old sr_support_b_ptk -- changes.
+// nothing else in this build changes.
 #include "servo_profile.h"
 #define PIN_SERVO_SHOULDER 4
 #define PIN_SERVO_ELBOW 5
